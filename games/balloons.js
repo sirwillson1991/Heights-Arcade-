@@ -54,7 +54,7 @@ function start(box,api,id){
 
  function spawn(){
   const e=elapsed;let col,kind='n',r=R,vy,zig=rnd(.4,1.1),amp=R*rnd(.4,1);
-  if(id==='pop30'){col=pick(FUN);vy=H/lerp(5,3.3,e/30)}
+  if(id==='pop30'){col=pick(FUN);vy=H/lerp(3.3,2.1,e/30)*rnd(.85,1.2);r*=rnd(.85,1.1)}
   else if(id==='popblue'){const p=Math.random();col=p<.42?'blue':(e>25&&p<.6?'teal':(e>45&&p<.7?'purple':pick(['pink','yellow','green','orange','purple'])));vy=H/Math.max(2.4,5.4-e*.05)}
   else if(id==='popx'){const p=Math.random();
    if(p<.11){kind='bomb';col='bomb'}else if(p<.17){kind='gold';col='gold';r*=.7}else if(p<.28){kind='split';col='split';r*=1.1}else{col=pick(FUN);r*=rnd(.6,1.05)}
@@ -63,7 +63,7 @@ function start(box,api,id){
   balloons.push({x:rnd(r+6,W-r-6),y:H+r*1.3,r,col,kind,vy,zig,amp,ph:rnd(0,7),vx:0,t:0,tilt:0});
  }
  function interval(){const e=elapsed;
-  if(id==='pop30')return lerp(.5,.26,e/30);
+  if(id==='pop30')return lerp(.17,.09,e/30);
   if(id==='popblue')return Math.max(.3,.78-e*.01);
   if(id==='popx')return lerp(.2,.12,e/30);
   return Math.max(.33,.9-e*.006)}
@@ -162,7 +162,7 @@ function start(box,api,id){
   if(state==='play'){
    elapsed+=dt;
    if(M.time){timeLeft-=dt;const s=Math.ceil(timeLeft);if(s<=5&&s>0&&Math.ceil(timeLeft+dt)!==s)api.sfx('tick');if(timeLeft<=0){timeLeft=0;endGame('')}}
-   spawnT-=dt;if(spawnT<=0){spawn();if(id==='pop30'&&Math.random()<.2)spawn();if(M.extreme&&Math.random()<.25)spawn();spawnT=interval()}
+   spawnT-=dt;if(spawnT<=0){spawn();if(id==='pop30'&&Math.random()<.45)spawn();if(M.extreme&&Math.random()<.25)spawn();spawnT=interval()}
    if(M.extreme){windT-=dt;if(windT<=0){windTarget=windTarget?0:(Math.random()<.5?-1:1)*W*rnd(.12,.2);windT=windTarget?rnd(1.2,2):rnd(2.5,4.5)}}
   }
   wind+=(windTarget-wind)*Math.min(1,dt*2);
