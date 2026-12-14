@@ -40,7 +40,7 @@ window.HA_LOBBY = function (cv, opt) {
     ell(c, x, ty, r, ry, k(P.grassD)); waterfall(c, x + r * .42, y + ry * .85, r * .12, r * 1.5, t);
     ell(c, x, y, r, ry, k(P.grass)); ell(c, x - r * .2, y - ry * .18, r * .55, ry * .45, k(mix(P.grass, '#ffffff', .18)));
   }
-  const TREES = { summit: [[-.76, .06, .1], [.72, .12, .09]], balloons: [[-.76, .06, .1], [.74, .12, .09]], home: [[-.68, .05, .15], [.66, 0, .13], [-.45, .2, .11]], volcano: [[-.72, .08, .11], [.7, .1, .1]], farm: [[-.78, 0, .11], [-.6, .18, .09]], cafe: [[.62, -.05, .12], [-.75, .1, .1]], bowling: [[-.66, 0, .12], [.68, .05, .11]], launch: [[-.72, .05, .1]], court: [[-.75, .02, .11], [.75, .1, .09]], lantern: [[-.74, .04, .11], [.72, .1, .1]], piano: [[-.78, .06, .1], [.76, .1, .09]], new: [[-.4, 0, .12], [.3, .05, .1]] };
+  const TREES = { summit: [[-.76, .06, .1], [.72, .12, .09]], balloons: [[-.76, .06, .1], [.74, .12, .09]], home: [[-.68, .05, .15], [.66, 0, .13], [-.45, .2, .11]], volcano: [[-.72, .08, .11], [.7, .1, .1]], farm: [[-.78, 0, .11], [-.6, .18, .09]], cafe: [[.62, -.05, .12], [-.75, .1, .1]], bowling: [[-.66, 0, .12], [.68, .05, .11]], launch: [[-.72, .05, .1]], court: [[-.75, .02, .11], [.75, .1, .09]], lantern: [[-.74, .04, .11], [.72, .1, .1]], piano: [[-.78, .06, .1], [.76, .1, .09]], archery: [[-.78, .08, .1]], new: [[-.4, 0, .12], [.3, .05, .1]] };
   const TOP = {
     home(c, x, y, r, t) {
       const H = r * 1.3, bw = r * .3, tw = r * .19, F = 6, cols = ['#ff6b4a', '#ffc83d', '#5bc0eb', '#9b5de5', '#3ddc97', '#ff8fab'];
@@ -135,6 +135,20 @@ window.HA_LOBBY = function (cv, opt) {
       circ(c, hx + r * .1, hy - r * .1, r * .045, '#ffd36b'); circ(c, hx + r * .1, hy - r * .1, r * .1, 'rgba(255,214,120,' + (.2 + N * .3) + ')');
       for (let i = 0; i < 4; i++) { const a = t * .6 + i * 1.7, fx = x + Math.cos(a) * r * .7, fy = y - r * .35 + Math.sin(a * 1.3) * r * .2; circ(c, fx, fy, r * .025, 'rgba(255,240,170,' + (.4 + .5 * Math.abs(Math.sin(t * 2 + i))) + ')'); }
     },
+    archery(c, x, y, r, t) {
+      // a target on its easel, a hay bale, a pennant in the breeze and an arrow that thunks in now and then
+      const tx = x + r * .05, ty = y - r * .5, R = r * .3;
+      c.strokeStyle = k('#9b6a4f'); c.lineWidth = Math.max(1, r * .035); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(tx - R * .5, ty + R * .3); c.lineTo(tx - R * .75, y - r * .02); c.moveTo(tx + R * .5, ty + R * .3); c.lineTo(tx + R * .75, y - r * .02); c.stroke();
+      circ(c, tx, ty, R * 1.05, k('#e8d2b0'));
+      ['#fff6e6', '#4a3a63', '#7cc4f0', '#f2766b', '#ffd34d'].forEach((col, i) => circ(c, tx, ty, R * (5 - i) / 5, k(col)));
+      rect(c, x - r * .62, y - r * .2, r * .28, r * .18, k('#f2cf6b')); rect(c, x - r * .62, y - r * .13, r * .28, r * .025, k('#d9b04c'));
+      const px = x + r * .55, py = y - r * .02, wv = Math.sin(t * 4) * r * .03; rect(c, px - r * .012, py - r * .5, r * .024, r * .5, k('#8a5a44'));
+      poly(c, [[px + r * .012, py - r * .5], [px + r * .24, py - r * .44 + wv], [px + r * .012, py - r * .37]], '#e8584a');
+      const ph = (t * .35) % 1;
+      if (ph < .35) { const f = ph / .35, ax = x - r * 1.4 + (tx - (x - r * 1.4)) * f, ay = ty - r * .5 * Math.sin(f * Math.PI) + (ty - ty) * f; c.strokeStyle = '#7a5040'; c.lineWidth = Math.max(1, r * .025); c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax - r * .14, ay + r * .02); c.stroke(); poly(c, [[ax - r * .14, ay + r * .02], [ax - r * .2, ay - r * .03], [ax - r * .19, ay + r * .05]], '#ff8fa0'); }
+      else { const ax = tx + R * .12, ay = ty - R * .08; c.strokeStyle = '#7a5040'; c.lineWidth = Math.max(1, r * .025); c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax - r * .1, ay + r * .02); c.stroke(); circ(c, ax - r * .11, ay + r * .02, r * .025, '#ff8fa0'); }
+    },
     piano(c, x, y, r, t) {
       // white gazebo with a pink dome and a lilac grand piano inside, music notes drifting up
       ell(c, x, y - r * .02, r * .52, r * .15, k('#eadbd0')); ell(c, x, y - r * .05, r * .48, r * .12, k('#fffaf3'));
@@ -226,7 +240,7 @@ window.HA_LOBBY = function (cv, opt) {
 
   /* ---------- world + camera ---------- */
   const IS = opt.islands, idx = id => IS.findIndex(s => s.id === id);
-  const WW = 360, WH = 1300;
+  const WW = 360, WH = 1450;
   const cam = { x: 180, y: 330, z: 1, tx: 180, ty: 330, tz: 1, vx: 0, vy: 0, sel: null, uz: 1 };
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const bob = (i, t) => RM ? 0 : Math.sin(t * .8 + i * 1.3) * 4;
