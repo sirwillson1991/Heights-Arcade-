@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heights Arcade</title>
+<meta name="description" content="The Heights Arcade: cozy games on floating islands, with usernames and high score boards for everyone at Heights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5fb2f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heights Arcade">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dff2ff;--panel:#ffffff;--panel2:#f4f0ff;--line:#e3dcef;--ink:#1d1840;--mut:#5d5680;--pink:#ff6b4a;--cyan:#3f9fee;--gold:#ffcf40;--red:#e0502f;--plum:#2a1636}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{font:800 24px/1 "Baloo 2",sans-serif;color:#fff;margin-right:auto;text-shadow:0 2px 0 rgba(29,24,64,.35);padding:6px 4px}
+.logo b{color:var(--gold)}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 4px 4px 6px;min-height:44px;color:var(--ink)}
+.chip .av{width:28px;height:28px;border-radius:50%;background:var(--pink);flex:none}
+.chip .nm{font-weight:800;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{border:0;border-radius:999px;background:var(--panel2);font-weight:800;font-size:13px;min-height:36px;padding:0 12px}
+.pill{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800;background:rgba(255,255,255,.95);color:var(--ink)}
+.pill.gold{background:var(--gold);color:var(--plum)}
+.icon{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.95);border:0}
+.skystat{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(var(--hh,80px) + 4px);background:rgba(42,22,54,.9);color:#fff;font-weight:700;font-size:14px;border-radius:14px;padding:8px 14px;max-width:calc(100% - 24px);text-align:center}
+.hint{position:fixed;z-index:15;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(29,24,64,.85);color:#fff;font-weight:800;font-size:15px;padding:9px 16px;border-radius:999px;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+.icard{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0 auto;max-width:520px;background:#fff;color:var(--ink);border-radius:24px;padding:16px 18px 18px;box-shadow:0 10px 30px rgba(29,24,64,.3);transform:translateY(140%);transition:transform .35s;max-height:70vh;overflow:auto}
+.icard.show{transform:none}
+.icard .hd{display:flex;align-items:flex-start;gap:10px}
+.icard .hd div{flex:1}
+.icard small{display:block;color:var(--mut);font-weight:800;font-size:13px}
+.icard h2{font-size:32px}
+.icard p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.icard .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel2);font-weight:800;font-size:18px;flex:none}
+.icard .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.icard .acts .btn{flex:1;font-size:18px}
+.soon{display:inline-block;background:var(--gold);color:var(--plum);font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin-top:8px}
+.tops{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.tops li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 12px}
+.tops b{display:block;font-size:15px}
+.tops span{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tops em{font:800 22px "Baloo 2";font-style:normal;color:var(--plum)}
+.list{position:fixed;inset:0;z-index:10;overflow:auto;background:linear-gradient(#7cc8f5,#dff2ff 420px)}
+.list[hidden]{display:none}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(var(--hh,80px) + 8px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.btn{border:0;border-radius:14px;min-height:48px;padding:8px 16px;font-weight:800;background:var(--panel2);color:var(--ink)}
+.btn.go{background:var(--pink);color:#fff}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:var(--panel2);border:0}
+.hero{padding:8px 0 8px}
+.hero h1{font-size:clamp(34px,6vw,52px);color:var(--plum)}
+.hero p{color:var(--ink);margin:8px 0 0;max-width:60ch}
+.status{font-size:14px;color:var(--ink);margin-top:10px}
+.status b{color:var(--pink)}
+.warnbox{background:#fff;border:2px solid var(--pink);border-radius:12px;padding:10px 14px;color:var(--ink);font-weight:700;max-width:60ch}
+.warn{color:var(--red)!important;font-weight:700}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;padding:22px 0}
+.card{background:var(--panel);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 rgba(29,24,64,.08)}
+.card .art{aspect-ratio:16/10;display:block;width:100%}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h2{font-size:30px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:auto;padding-top:6px}
+.stats b{display:block;color:var(--ink);font-size:20px;font-family:"Baloo 2";line-height:1.1}
+.card .btn{width:100%;font-size:18px;margin-top:6px}
+.board{background:var(--panel);border-radius:22px;padding:18px;margin:6px 0 30px;box-shadow:0 6px 0 rgba(29,24,64,.08)}
+.bhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bhead h2{font-size:32px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;border-radius:999px;border:0;background:var(--panel2);padding:6px 14px;font-weight:800;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--plum);color:var(--gold)}
+ol.rows{list-style:none;margin:0;padding:0}
+ol.rows li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--line)}
+ol.rows li:first-child{border-top:0}
+ol.rows .rk{font:800 20px "Baloo 2";color:var(--mut);text-align:center}
+ol.rows li:nth-child(1) .rk{color:#d99a00}ol.rows li:nth-child(2) .rk{color:#7d8aa3}ol.rows li:nth-child(3) .rk{color:#c26a2c}
+ol.rows .who{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rows .when{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+ol.rows .sc{font:800 22px "Baloo 2";color:var(--plum)}
+ol.rows li.me{background:#ffeec2;border-radius:12px}
+ol.rows .rm{min-height:36px;font-size:13px;padding:4px 10px;border-radius:8px;background:transparent;border:1px solid var(--line)}
+.empty{color:var(--mut);padding:18px 4px}
+footer{color:var(--mut);font-size:13px;padding:0 0 calc(30px + env(safe-area-inset-bottom))}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(29,24,64,.6);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.sheet{background:#fff;color:var(--ink);border-radius:24px;padding:22px;width:min(440px,100%);box-shadow:0 12px 40px rgba(29,24,64,.35)}
+.sheet h2{font-size:30px;margin-bottom:6px}
+.sheet p{color:var(--mut);margin:0 0 14px}
+.sheet input{width:100%;font:700 18px Nunito;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.sheet .err{color:var(--red);min-height:24px;font-size:14px;margin-top:6px}
+.sheet .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sheet .row .btn{flex:1}
+/* stage */
+#stage{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:#fff;color:var(--ink)}
+.bar .icon{background:var(--panel2)}
+.bar h3{font-size:22px;margin-right:auto}
+#box{position:relative;flex:1;overflow:hidden}
+#box canvas{display:block;width:100%;height:100%;touch-action:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#cdbcd6;font-weight:800}
+.result{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,24,64,.55);padding:16px;z-index:5}
+.result .sheet{text-align:center}
+.big{font:800 64px/1 "Baloo 2";color:var(--pink);margin:6px 0}
+.badge{display:inline-block;background:var(--gold);color:var(--plum);font-weight:800;border-radius:999px;padding:2px 12px;font-size:14px}
+@media (max-width:520px){.logo{font-size:20px}.chip .nm{max-width:6.5em}.pill{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style></head><body>
+<canvas id="sky" aria-label="Floating islands. Each island is a game. Tap one to pick it, or use the List button."></canvas>
+<header class="top">
+ <div class="logo">Heights <b>Arcade</b></div>
+ <div class="chip" id="chip" hidden><span class="av"></span><span class="nm" id="myname"></span><button class="mini" id="rename">Change</button></div>
+ <button class="pill gold" id="scoresbtn">Scores</button>
+ <button class="pill" id="viewbtn">List</button>
+ <button class="icon" id="mute" aria-label="Sound on" title="Sound">🔊</button>
+</header>
+<div class="skystat" id="skystat" hidden></div>
+<div class="hint" id="hint">Swipe to explore · tap an island</div>
+<div class="icard" id="icard" aria-live="polite"></div>
+
+<div class="list" id="list" hidden>
+<div class="wrap">
+<section class="hero">
+ <h1>Play a round. See where you rank.</h1>
+ <p>Every score you set goes on that game's board, so everyone at church can see who's on top this month and of all time.</p>
+ <div class="status" id="status">Connecting to the scoreboard…</div>
+</section>
+<section class="games" id="games"></section>
+<section class="board" id="board">
+ <div class="bhead"><h2>Leaderboards</h2>
+  <div class="seg" id="period"><button data-p="all" aria-pressed="true">All time</button><button data-p="month" aria-pressed="false">This month</button></div></div>
+ <div class="seg" id="tabs" style="margin-bottom:10px"></div>
+ <ol class="rows" id="rows"></ol>
+</section>
+<footer id="foot">Scores are shared with everyone who opens this arcade.</footer>
+</div>
+</div>
+
+<div class="modal" id="namebox" role="dialog" aria-modal="true" aria-labelledby="nt">
+ <form class="sheet" id="nameform">
+  <h2 id="nt">Pick a username</h2>
+  <p>This is the name everyone will see on the leaderboards.</p>
+  <input id="namein" maxlength="16" autocomplete="off" placeholder="e.g. Pastor Mike" aria-label="Username">
+  <div class="err" id="nameerr"></div>
+  <div class="row"><button type="button" class="btn ghost" id="namecancel">Cancel</button><button class="btn go" type="submit">Save name</button></div>
+ </form>
+</div>
+
+<div id="stage" aria-live="polite">
+ <div class="bar"><button class="icon" id="back" aria-label="Back to lobby">✕</button><h3 id="gtitle"></h3><button class="icon" id="mute2" aria-label="Sound">🔊</button></div>
+ <div id="box"></div>
+</div>
+
+<script src="lobby.js"></script>
+<script>
+{
+const BPART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="bpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c6f0"/><stop offset=".6" stop-color="#ffd9b0"/><stop offset="1" stop-color="#ffb38f"/></linearGradient></defs><rect width="320" height="200" fill="url(#bpsky)"/><circle cx="262" cy="150" r="20" fill="#fff3c4"/>${[[70,96,'#4fa8ec'],[130,64,'#ff7eb0'],[190,104,'#ffcf3f'],[244,58,'#5fcf8f'],[104,150,'#9d7ff0']].map(([x,y,c])=>`<path d="M${x} ${y+34}q8 16 -4 30t2 30" stroke="#5a4670" stroke-width="2" fill="none" opacity=".5"/><polygon points="${x-5},${y+36} ${x+5},${y+36} ${x},${y+30}" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="28" ry="33" fill="${c}"/><ellipse cx="${x-10}" cy="${y-13}" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-28 ${x-10} ${y-13})"/>`).join('')}<g fill="#fff" stroke="#2a1636" stroke-width="3"><path d="M206 40l6 10 11-4-5 11 10 6-12 2 1 12-9-8-8 9-1-12-12-2 10-6-5-11 11 4z" fill="#ffe36b"/></g></svg>`;
+const DKART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#ffd2c0"/><polygon points="170,140 226,50 250,50 310,140" fill="#c98aa6"/><polygon points="226,50 250,50 246,62 238,56 230,64" fill="#ff8a5c"/><rect y="138" width="320" height="62" fill="#b9e8a0"/><g transform="translate(92 160)"><rect x="-30" y="-6" width="60" height="10" rx="5" fill="#8b5a44" transform="rotate(18)"/><rect x="-30" y="-6" width="60" height="10" rx="5" fill="#a66a4f" transform="rotate(-18)"/><path d="M-22 -4C-22-30-4-40 0-62C4-40 22-30 22-4Q0 8-22-4z" fill="#ff7a2e"/><path d="M-13 -4C-13-22-2-28 0-42C2-28 13-22 13-4Q0 4-13-4z" fill="#ffae3d"/><path d="M-7 -4C-7-14 0-18 0-26C0-18 7-14 7-4Q0 0-7-4z" fill="#fff1a8"/></g><g transform="translate(212 158) scale(-110 110)"><path d="M-.15 .04Q-.55 .3-.64-.02Q-.5 .18-.1 .2z" fill="#5fd3b4"/><path d="M-.02-.14Q-.12-.59-.44-.64Q-.38-.5-.44-.4Q-.32-.35-.36-.24Q-.17-.22-.08-.08z" fill="#ffb4a2"/><ellipse rx=".3" ry=".24" fill="#5fd3b4"/><ellipse cx=".07" cy=".05" rx=".16" ry=".16" fill="#d9fff1"/><path d="M.12-.38L.06-.55L.21-.4zM.24-.4L.27-.56L.33-.37z" fill="#ffcf40"/><circle cx=".22" cy="-.24" r=".17" fill="#5fd3b4"/><ellipse cx=".38" cy="-.2" rx=".13" ry=".09" fill="#5fd3b4"/><circle cx=".26" cy="-.27" r=".05" fill="#fff"/><circle cx=".275" cy="-.27" r=".032" fill="#2a1636"/></g><circle cx="150" cy="70" r="24" fill="#fff"/><circle cx="168" cy="98" r="6" fill="#fff"/><path d="M142 82C142 70 148 66 150 56C152 66 158 70 158 82Q150 88 142 82z" fill="#3b7bff"/></svg>`;
+const GAMES=[
+ {id:'dragon',group:'dragon',mode:'The Lair',tab:'Dragons Raised',isl:{kind:'volcano',x:86,y:716,r:48,name:'Volcano Isle',title:'Dragon Keeper'},title:'Dragon Keeper',how:'Build a fire and get the flame just the right color for a picky baby dragon. Add sticks, fan the fire and sprinkle powders. Feed it well and it grows up, flies off and leaves you a new egg. Pet it too! Your score is dragons raised.',file:'games/dragon.js',art:DKART},
+ {id:'dragonfrenzy',group:'dragon',mode:'Feeding Frenzy',tab:'Feeding Frenzy',title:'Dragon Keeper: Feeding Frenzy',how:'Three hungry dragons, 30 seconds. Tap the flame color each one wants before it runs out of patience. Feed them in a row for bonus points.',file:'games/dragon.js',art:DKART},
+ {id:'basketball',isl:{kind:'court',x:84,y:150,r:48,name:'Sky Court'},title:'Basketball',how:'Flick the ball up at the hoop. 60 seconds. Swishes and hot streaks score extra.',file:'games/basketball.js',
+  art:`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#7ad3ff"/><circle cx="270" cy="40" r="22" fill="#ffcf40"/><rect y="140" width="320" height="60" fill="#ff9e5e"/><rect y="140" width="320" height="6" fill="#e2671e"/><rect x="150" y="20" width="96" height="66" rx="6" fill="#fff" stroke="#2a1636" stroke-width="4"/><rect x="180" y="44" width="36" height="26" fill="none" stroke="#e63946" stroke-width="4"/><ellipse cx="198" cy="84" rx="26" ry="6" fill="none" stroke="#e2671e" stroke-width="5"/><path d="M174 86l8 28h32l8-28" fill="none" stroke="#fff" stroke-width="3"/><circle cx="96" cy="112" r="30" fill="#ff8a1e" stroke="#2a1636" stroke-width="4"/><path d="M66 112h60M96 82v60M74 92c14 12 14 28 0 40M118 92c-14 12-14 28 0 40" stroke="#2a1636" stroke-width="3" fill="none"/><path d="M120 92q30-40 54-8" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" fill="none"/></svg>`},
+ {id:'bowling',isl:{kind:'bowling',x:288,y:505,r:50,name:'Cliffside Lanes'},title:'Bowling',how:'Line up, then swipe up to roll. Curve your swipe to hook it. Ten frames, real bowling scoring.',file:'games/bowling.js',lib:'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  art:`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#1a0f2e"/><polygon points="120,200 200,200 178,60 142,60" fill="#d9a066"/><polygon points="142,60 178,60 176,52 144,52" fill="#2a1636"/><rect x="0" y="40" width="320" height="4" fill="#ff2bd6"/><rect x="0" y="48" width="320" height="2" fill="#22e4ff"/>${[[160,64],[152,58],[168,58],[144,52],[160,52],[176,52]].map(([x,y],i)=>`<g transform="translate(${x} ${y-6*(i>2?0:0)})"><polygon points="-5,10 -6,2 -3,-8 3,-8 6,2 5,10" fill="#fff"/><polygon points="-6,0 6,0 5,3 -5,3" fill="#e63946"/></g>`).join('')}<polygon points="160,150 182,160 186,182 166,196 144,190 136,168" fill="#2563eb"/><polygon points="160,150 182,160 166,172 146,166" fill="#3b82f6"/><polygon points="146,166 166,172 166,196 144,190" fill="#1d4ed8"/><circle cx="158" cy="164" r="3" fill="#0b1433"/><circle cx="168" cy="166" r="3" fill="#0b1433"/></svg>`},
+ {id:'space',isl:{kind:'launch',x:284,y:178,r:48,name:'Starport'},title:'Space Battle',how:'Drag to fly, your ship fires on its own. Clear waves, grab power-ups, beat the boss every fifth wave.',file:'games/space.js',
+  art:`<svg viewBox="0 0 80 50" class="art" shape-rendering="crispEdges" aria-hidden="true"><rect width="80" height="50" fill="#0b0b1e"/>${[[5,6],[20,12],[33,4],[61,9],[72,20],[12,30],[50,26],[68,40],[28,44],[3,40]].map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="#fff"/>`).join('')}<g fill="#22e4ff"><rect x="38" y="34" width="4" height="10"/><rect x="36" y="38" width="8" height="6"/><rect x="33" y="41" width="14" height="3"/></g><rect x="39" y="36" width="2" height="3" fill="#fff"/><rect x="38" y="44" width="4" height="2" fill="#ffa300"/><rect x="39.5" y="20" width="1" height="8" fill="#ffcf40"/><g fill="#ff004d"><rect x="18" y="10" width="10" height="4"/><rect x="16" y="12" width="14" height="2"/><rect x="18" y="14" width="2" height="2"/><rect x="26" y="14" width="2" height="2"/></g><g fill="#ff2bd6"><rect x="52" y="12" width="10" height="4"/><rect x="50" y="14" width="14" height="2"/><rect x="52" y="16" width="2" height="2"/><rect x="60" y="16" width="2" height="2"/></g><g fill="#ffa300"><rect x="38" y="14" width="3" height="3"/><rect x="36" y="13" width="1" height="1"/><rect x="42" y="16" width="1" height="1"/></g></svg>`},
+ {id:'pop30',group:'balloons',mode:'30 Seconds',tab:'Balloons 30s',isl:{kind:'balloons',x:180,y:610,r:44,name:'Balloon Fair',title:'Balloon Pop'},title:'Balloon Pop: 30 Seconds',how:'Tap balloons to pop them. Pop as many as you can in 30 seconds.',file:'games/balloons.js',art:BPART},
+ {id:'popblue',group:'balloons',mode:'Only the Blues',tab:'Blues Only',title:'Balloon Pop: Only the Blues',how:'Pop only the blue balloons. Popping a wrong color or letting a blue float away costs a heart. Three hearts, and it keeps speeding up.',file:'games/balloons.js',art:BPART},
+ {id:'popx',group:'balloons',mode:'Extreme Balloons',tab:'Extreme',title:'Extreme Balloons',how:'30 seconds of chaos: fast zigzag balloons, gusts of wind, gold balloons worth 5, striped ones that split, and bombs that cost 5.',file:'games/balloons.js',art:BPART},
+ {id:'popendless',group:'balloons',mode:'Endless',tab:'Endless',title:'Balloon Pop: Endless',how:'Pop as many as you can, for as long as you like. It slowly speeds up, and the game ends when 10 balloons float away.',file:'games/balloons.js',art:BPART},
+ {id:'coffee',tab:'Coffee Shop Value',isl:{kind:'cafe',x:76,y:520,r:48,name:'Café Cove',title:'Heights Coffee'},title:'Heights Coffee',how:'Run a cozy coffee cart. Pull shots, steam milk, pour latte art and roast your own beans. Grow the cart into a café and then a roastery, with a fridge, an oven and a cat named Hiccup. Your progress saves on this device. Your score is your shop value, the total your shop has earned.',file:'games/coffee.js',art:`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="cfsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c28b"/><stop offset="1" stop-color="#ffe6c4"/></linearGradient></defs><rect width="320" height="200" fill="url(#cfsky)"/><circle cx="262" cy="56" r="24" fill="#fff1c9"/><rect y="150" width="320" height="50" fill="#d9a77a"/><rect x="70" y="90" width="130" height="62" rx="6" fill="#8a5a3c"/><rect x="62" y="84" width="146" height="10" rx="4" fill="#5e3a26"/><path d="M62 54h146l-10 30H72z" fill="#fff7ec"/>${[0,1,2,3,4,5].map(i=>`<path d="M${62+i*24.3} 54h12.2l-2 30h-10z" fill="#e8806a"/>`).join('')}<rect x="66" y="36" width="138" height="20" rx="6" fill="#5e3a26"/><text x="135" y="51" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#ffe6c4">HEIGHTS COFFEE</text><circle cx="90" cy="160" r="12" fill="#3a2419"/><circle cx="182" cy="160" r="12" fill="#3a2419"/><g transform="translate(246 116)"><path d="M-22 0h44l-5 40h-34z" fill="#fff"/><path d="M22 8q14 0 12 12t-14 10" fill="none" stroke="#fff" stroke-width="5"/><ellipse cx="0" cy="2" rx="20" ry="5" fill="#c98a5a"/><path d="M-6 2q6-6 12 0q-6 4-12 0z" fill="#fff6e8"/><path d="M-8-10q4-8 0-16M6-10q4-8 0-16" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></g><g transform="translate(118 128)"><ellipse rx="14" ry="10" fill="#f0913a"/><circle cx="12" cy="-8" r="8" fill="#f0913a"/><path d="M7-14l2-6 4 4zM15-14l3-6 2 5z" fill="#f0913a"/></g></svg>`},
+ {id:'summit',isl:{kind:'summit',x:282,y:712,r:48,name:'Summit Peak'},title:'Summit Trail',how:'Your hiker runs uphill on their own. Tap to jump, tap again in mid-air to double jump. The last 200 feet of every summit is a cliff: tap the side of the next ledge before yours crumbles. A new mountain every 1,000 feet. Score is feet climbed, plus 25 per coin.',file:'games/summit.js',
+  art:`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="smsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb2f0"/><stop offset="1" stop-color="#ffe0b0"/></linearGradient></defs><rect width="320" height="200" fill="url(#smsky)"/><circle cx="62" cy="52" r="20" fill="#fff3b0"/><polygon points="0,150 70,70 140,150" fill="#a7c3e0"/><polygon points="120,160 205,28 300,160" fill="#c9a27e"/><polygon points="205,28 300,160 240,160" fill="#a9805f"/><polygon points="205,28 225,58 212,54 200,62 190,52" fill="#fff"/><path d="M150 160L238 128L176 104L226 80L204 58" fill="none" stroke="#f0dcb8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="204" y="8" width="3" height="22" fill="#6b4a5a"/><polygon points="207,8 228,13 207,19" fill="#e8584a"/><rect y="160" width="320" height="40" fill="#8fd18a"/><rect y="160" width="320" height="6" fill="#b9e8a8"/>${[[30,160],[270,160],[292,160]].map(([x,y])=>`<polygon points="${x-9},${y} ${x},${y-26} ${x+9},${y}" fill="#4f9e70"/>`).join('')}<circle cx="96" cy="146" r="12" fill="#ffb08a"/><rect x="80" y="138" width="8" height="12" rx="2" fill="#ffc83d"/><circle cx="100" cy="143" r="2" fill="#2a1636"/><path d="M96 134q2-8 0-12" stroke="#4fb36a" stroke-width="2" fill="none"/><ellipse cx="101" cy="121" rx="5" ry="2.5" fill="#7fd67a"/><rect x="84" y="152" width="24" height="4" rx="2" fill="#3cc4b4"/></svg>`},
+ {id:'lantern',tab:'Lantern Stars',isl:{kind:'lantern',x:184,y:888,r:46,name:'Lantern Garden'},title:'Lantern Path',how:'A calm puzzle walk. Tap stones to join the garden path, turn mirrors to bounce a sunbeam onto the crystals, and spin tower rings to line up the doors. 27 puzzles. Solve one in the fewest taps for 3 stars. Your score is total stars (81 max), and your progress saves on this device.',file:'games/lantern.js',art:`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="lpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb9a0"/><stop offset="1" stop-color="#ffe3cc"/></linearGradient></defs><rect width="320" height="200" fill="url(#lpsky)"/><circle cx="66" cy="50" r="22" fill="#fff1c9"/><polygon points="160,96 300,150 160,204 20,150" fill="#9bd59a"/><polygon points="20,150 160,204 160,214 20,160" fill="#d9a184"/><polygon points="160,204 300,150 300,160 160,214" fill="#c08670"/>${[[92,150],[126,137],[160,124],[194,137],[228,150]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="#e9dccb"/><ellipse cx="${x}" cy="${y-2}" rx="13" ry="5.5" fill="#fff6e8"/>`).join('')}<rect x="236" y="74" width="4" height="70" fill="#5e3a26"/><rect x="228" y="70" width="20" height="6" rx="2" fill="#5e3a26"/><circle cx="238" cy="88" r="22" fill="#ffd87a" opacity=".35"/><rect x="230" y="78" width="16" height="20" rx="4" fill="#ffd36b" stroke="#5e3a26" stroke-width="3"/><g transform="translate(92 136)"><path d="M-9 8Q-10-8 0-16Q10-8 9 8z" fill="#7b6bd6"/><circle cy="-6" r="4" fill="#ffd9c2"/><circle cx="9" cy="2" r="4" fill="#ffd36b"/></g>${[[40,40],[280,30],[200,24],[120,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}</svg>`},
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monthKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const fmtDate=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+
+/* ---------- sound ---------- */
+let actx=null,muted=false;
+try{muted=localStorage.getItem('ha-muted')==='1'}catch(e){}
+function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function tone(f,d,type='square',v=.15,slide=0,delay=0){const a=audio();if(!a||muted)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.2,hp=400){const a=audio();if(!a||muted)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start()}
+const SFX={
+ shoot:()=>tone(880,.08,'square',.06,-500),
+ hit:()=>noise(.12,.15,800),
+ boom:()=>{noise(.45,.3,120);tone(120,.4,'sawtooth',.12,-90)},
+ power:()=>{[0,1,2].forEach(i=>tone(520+i*220,.1,'square',.08,0,i*.07))},
+ swish:()=>noise(.25,.12,2500),
+ rim:()=>tone(330,.18,'triangle',.18,-80),
+ bounce:()=>tone(140,.08,'sine',.25,-60),
+ score:()=>{tone(660,.1,'triangle',.15);tone(990,.16,'triangle',.15,0,.08)},
+ fire:()=>{[0,1,2,3].forEach(i=>tone(440+i*160,.12,'sawtooth',.06,0,i*.06))},
+ roll:()=>noise(.6,.05,150),
+ pins:()=>{noise(.35,.35,600);tone(900,.06,'triangle',.08);tone(1200,.05,'triangle',.06,0,.04)},
+ strike:()=>{[0,1,2,3,4].forEach(i=>tone(392*Math.pow(1.26,i),.18,'square',.08,0,i*.08))},
+ tick:()=>tone(1000,.05,'square',.06),
+ go:()=>tone(1320,.25,'square',.08),
+ end:()=>{[0,1,2].forEach(i=>tone(660-i*120,.2,'triangle',.12,0,i*.15))}
+};
+function setMute(m){muted=m;try{localStorage.setItem('ha-muted',m?'1':'0')}catch(e){}for(const b of [$('#mute'),$('#mute2')]){b.textContent=m?'🔇':'🔊';b.setAttribute('aria-label',m?'Sound off':'Sound on')}}
+$('#mute').onclick=$('#mute2').onclick=()=>{audio();setMute(!muted)};setMute(muted);
+
+/* ---------- scores store (Supabase) ---------- */
+const CFG=window.HA_CONFIG||{};
+const S={mode:'loading',uid:null,ident:null,boards:{all:{},month:{}},mine:{},count:0,err:''};
+const IKEY='ha-player';
+try{S.ident=JSON.parse(localStorage.getItem(IKEY)||'null');if(S.ident)S.uid=S.ident.id}catch(e){}
+function hdrs(extra){const h={apikey:CFG.key,'Content-Type':'application/json',...extra};if(String(CFG.key).startsWith('eyJ'))h.Authorization='Bearer '+CFG.key;return h}
+async function api(path,opt){const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:hdrs(opt&&opt.headers)});
+ const txt=await r.text();let body=null;try{body=txt?JSON.parse(txt):null}catch(e){}
+ if(!r.ok){const e=new Error((body&&body.message)||r.statusText);e.code=body&&body.code;e.status=r.status;throw e}return {body,r}}
+function me(){if(!S.ident)return null;return {name:S.ident.name,best:S.mine}}
+function render(){renderStatus();renderCards();renderBoard();if(window.refreshCard)refreshCard()}
+async function refresh(){
+ if(!CFG.url||!CFG.key)return loadLocal();
+ try{
+  const ids=GAMES.map(g=>g.id).join(',');
+  const q=v=>api(`${v}?select=game,player_id,name,score,created_at&game=in.(${ids})&order=score.desc,created_at.asc&limit=1000`);
+  const [all,mon,cnt]=await Promise.all([q('leaderboard'),q('leaderboard_month'),api('players?select=id',{headers:{Prefer:'count=exact',Range:'0-0'}})]);
+  const grp=rows=>{const o={};for(const x of rows||[]){(o[x.game]=o[x.game]||[]).push({id:x.player_id,name:x.name,s:x.score,t:x.created_at})}return o};
+  S.boards={all:grp(all.body),month:grp(mon.body)};
+  const cr=cnt.r.headers.get('content-range');S.count=cr?+cr.split('/')[1]||0:0;
+  if(S.uid){const m=await api(`leaderboard?select=game,score&player_id=eq.${encodeURIComponent(S.uid)}`);S.mine={};for(const x of m.body||[])S.mine[x.game]=x.score;
+   const mine=(all.body||[]).find(x=>x.player_id===S.uid);if(mine&&mine.name!==S.ident.name){S.ident.name=mine.name;saveIdent()}}
+  const first=S.mode==='loading';S.mode='shared';S.err='';render();if(first&&!S.ident)askName();
+ }catch(e){S.err='Can\'t reach the scoreboard right now. Check your internet connection.';if(S.mode==='loading')S.mode='offline';render()}
+}
+/* Until the shared scoreboard (Supabase) is connected, scores are kept on this device only. */
+const LKEY='ha-local-player';
+function readLocal(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
+function loadLocal(){
+ const first=!S.local;S.local=true;const d=readLocal(),mk=monthKey();
+ S.ident=d&&d.name?{id:'local',name:d.name}:null;S.uid='local';S.mine={...((d&&d.best)||{})};S.count=d&&d.name?1:0;
+ const all={},mon={};if(d&&d.name){for(const g in d.best||{})all[g]=[{id:'local',name:d.name,s:d.best[g],t:d.bestAt&&d.bestAt[g]}];
+  for(const g in d.month||{}){const m=d.month[g];if(m&&m.m===mk)mon[g]=[{id:'local',name:d.name,s:m.s,t:m.t}]}}
+ S.boards={all,month:mon};S.mode='shared';S.err='Shared leaderboards are coming soon. For now, your scores are saved on this device.';
+ render();if(first&&!S.ident)askName()}
+function writeLocal(d){try{localStorage.setItem(LKEY,JSON.stringify(d));return true}catch(e){return false}}
+function saveIdent(){try{localStorage.setItem(IKEY,JSON.stringify(S.ident))}catch(e){}}
+async function saveName(v){
+ if(S.local){const d=readLocal()||{best:{},bestAt:{},month:{}};d.name=v;if(!writeLocal(d))return 'Could not save your name on this device.';loadLocal();return ''}
+ try{
+  if(!S.ident){const r=await api('rpc/register_player',{method:'POST',body:JSON.stringify({p_name:v})});const row=Array.isArray(r.body)?r.body[0]:r.body;S.ident={id:row.id,secret:row.secret,name:v};S.uid=row.id}
+  else{await api('rpc/rename_player',{method:'POST',body:JSON.stringify({p_id:S.ident.id,p_secret:S.ident.secret,p_name:v})});S.ident.name=v}
+  saveIdent();refresh();render();return ''
+ }catch(e){if(e.code==='23505'||e.status===409)return 'Someone already has that name. Try another.';return 'Could not save right now. Check your connection and try again.'}
+}
+async function recordScore(g,score){
+ if(!S.ident)return {saved:false};
+ const prevBest=S.mine[g]||0;
+ if(S.local){const d=readLocal()||{name:S.ident.name,best:{},bestAt:{},month:{}};d.best=d.best||{};d.bestAt=d.bestAt||{};d.month=d.month||{};
+  const now=Date.now(),mk=monthKey();if(score>(d.best[g]||0)){d.best[g]=score;d.bestAt[g]=now}
+  const m=d.month[g];if(!m||m.m!==mk||score>m.s)d.month[g]={m:mk,s:score,t:now};
+  writeLocal(d);loadLocal();return {saved:true,local:true,isBest:score>prevBest,prevBest}}
+ try{await api('rpc/submit_score',{method:'POST',body:JSON.stringify({p_id:S.ident.id,p_secret:S.ident.secret,p_game:g,p_score:score})})}
+ catch(e){return {saved:false,isBest:false,prevBest}}
+ await refresh();
+ return {saved:true,isBest:score>prevBest,prevBest,rank:rankOf(g,'all')};
+}
+function boardRows(g,period){return (S.boards[period]&&S.boards[period][g])||[]}
+function rankOf(g,period){const r=boardRows(g,period).findIndex(x=>x.id===S.uid);return r<0?null:r+1}
+setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('#stage.on'))refresh()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode!=='loading')refresh()});
+
+/* ---------- lobby ---------- */
+let tab='basketball',period='all';
+function renderStatus(){
+ const el=$('#status'),p=me();
+ $('#chip').hidden=!p;if(p)$('#myname').textContent=p.name;
+ if(S.mode==='loading')el.textContent='Connecting to the scoreboard…';
+ else if(S.err){el.textContent=S.err;el.className='status warnbox'}
+ else{el.className='status';el.innerHTML=`<b>${S.count}</b> player${S.count===1?'':'s'} on the boards.`}
+ const ss=$('#skystat');ss.hidden=!S.err||S.local;ss.textContent=S.err||'';
+ $('#foot').textContent=S.local?'Scores are saved on this device for now. Shared leaderboards are coming soon.':'Scores are shared with everyone who plays Heights Arcade. Your username is remembered on this device.';
+}
+function renderCards(){
+ const p=me();
+ $('#games').innerHTML=GAMES.map(g=>{const top=boardRows(g.id,'all')[0];const mine=p&&p.best&&p.best[g.id];
+  return `<article class="card">${g.art}<div class="body"><h2>${g.title}</h2><p>${g.how}</p>
+  <div class="stats"><div>Your best<b>${mine?esc(mine):'–'}</b></div><div>Top score<b>${top?esc(top.s):'–'}</b></div><div>Leader<b>${top?esc(top.name):'Nobody yet'}</b></div></div>
+  <button class="btn go" data-play="${g.id}">Play ${g.title}</button></div></article>`}).join('');
+}
+function renderBoard(){
+ $('#tabs').innerHTML=GAMES.map(g=>`<button data-tab="${g.id}" aria-pressed="${g.id===tab}">${g.tab||g.title}</button>`).join('');
+ const rows=boardRows(tab,period).slice(0,25);
+ const ol=$('#rows');
+ if(S.mode==='loading'){ol.innerHTML='<li class="empty" style="display:block">Loading scores…</li>';return}
+ if(!rows.length){ol.innerHTML=`<li class="empty" style="display:block">No scores ${period==='month'?'this month':'yet'}. Be the first on the board.</li>`;return}
+ ol.innerHTML=rows.map((r,i)=>`<li class="${r.id===S.uid?'me':''}"><span class="rk">${i+1}</span><span class="who">${esc(r.name)}<span class="when">${esc(fmtDate(r.t))}</span></span><span class="sc">${esc(r.s)}</span><span></span></li>`).join('');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderBoard()}};
+$('#period').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;period=b.dataset.p;for(const x of $('#period').children)x.setAttribute('aria-pressed',x===b);renderBoard()};
+$('#games').onclick=e=>{const b=e.target.closest('[data-play]');if(b){audio();play(b.dataset.play)}};
+
+/* ---------- username ---------- */
+let nameCb=null;
+function askName(cb){nameCb=cb||null;const p=me();$('#namein').value=p?p.name:'';$('#nameerr').textContent='';$('#namecancel').hidden=!p&&!cb;$('#namebox').classList.add('on');setTimeout(()=>$('#namein').focus(),50)}
+$('#rename').onclick=()=>askName();
+$('#namecancel').onclick=()=>{$('#namebox').classList.remove('on');nameCb=null};
+$('#nameform').onsubmit=async e=>{
+ e.preventDefault();const v=$('#namein').value.trim().replace(/\s+/g,' ');const err=$('#nameerr');
+ if(v.length<2)return err.textContent='Use at least 2 characters.';
+ if(!/^[\p{L}\p{N} ._'-]+$/u.test(v))return err.textContent='Letters, numbers, spaces and . _ \' - only.';
+ if(S.ident&&v===S.ident.name){$('#namebox').classList.remove('on');return}
+ err.textContent='Saving…';const msg=await saveName(v);err.textContent=msg;if(msg)return;
+ $('#namebox').classList.remove('on');const cb=nameCb;nameCb=null;if(cb)cb();
+};
+
+/* ---------- game stage ---------- */
+const loaded={};
+function loadScript(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error('load'))};document.head.appendChild(s)}))}
+let running=null,current=null;
+const subQ={id:null,v:0,t:null,last:0};
+function flushSub(){clearTimeout(subQ.t);subQ.t=null;const id=subQ.id,v=subQ.v;subQ.v=0;if(!id||!v)return;const best=(me()&&me().best&&me().best[id])||0;if(v>best){subQ.last=Date.now();recordScore(id,v)}}
+async function play(id){
+ const g=GAMES.find(x=>x.id===id);if(!g)return;
+ if(!me()&&S.mode==='shared')return askName(()=>play(id));
+ current=g;
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ lobby.pause(true);hideCard(true);
+ $('#gtitle').textContent=g.title;$('#stage').classList.add('on');document.body.style.overflow='hidden';
+ const box=$('#box');box.innerHTML='<div class="loading">Loading…</div>';
+ try{if(g.lib)await loadScript(g.lib);await loadScript(g.file)}catch(e){box.innerHTML='<div class="loading">This game could not load. Check your connection and try again.</div>';return}
+ if(current!==g)return;
+ box.innerHTML='';
+ const api={sfx:n=>SFX[n]&&SFX[n](),tone,best:(me()&&me().best&&me().best[id])||0,name:me()?me().name:'Player',
+  finish:async(score,detail)=>{SFX.end();const r=await recordScore(id,Math.round(score));showResult(g,Math.round(score),r,detail)},
+  submit:score=>{if(!(score&&typeof score==='object'))return recordScore(id,Math.round(score));
+   const v=Math.round(+(score.value??score.stars)||0),best=(me()&&me().best&&me().best[id])||0;if(!(v>best))return;
+   subQ.id=id;subQ.v=Math.max(subQ.v||0,v);if(!subQ.t)subQ.t=setTimeout(flushSub,Math.max(1500,20000-(Date.now()-subQ.last)))}};
+ running=window.HA_GAMES[id].start(box,api);
+}
+function stopGame(){if(running&&running.stop)running.stop();flushSub();running=null;current=null;$('#box').innerHTML=''}
+function showResult(g,score,r,detail){
+ const box=$('#box');const d=document.createElement('div');d.className='result';
+ const rank=r&&r.rank;
+ d.innerHTML=`<div class="sheet"><h2>${g.title}</h2>${detail?`<p>${esc(detail)}</p>`:''}<div class="big">${esc(score)}</div>
+ ${r&&r.isBest?'<span class="badge">New personal best!</span>':`<p>Your best: ${esc(r&&r.prevBest||score)}</p>`}
+ ${rank?`<p style="margin-top:10px">You're <b>#${rank}</b> on the all-time board.</p>`:''}
+ ${r&&r.local?'<p style="margin-top:10px;opacity:.8">Saved on this device. Shared leaderboards are coming soon.</p>':''}
+ ${r&&!r.saved?(S.ident?'<p class="warn">This score could not be saved. Check your internet connection.</p>':'<p class="warn">Pick a username to get your scores on the leaderboard.</p>'):''}
+ <div class="row"><button class="btn ghost" data-a="lobby">Back to your island</button><button class="btn go" data-a="again">Play again</button></div></div>`;
+ d.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const id=g.id;if(a.dataset.a==='again'){stopGame();play(id)}else closeStage(id)};
+ box.appendChild(d);d.querySelector('[data-a=again]').focus();
+}
+function closeStage(id){const gid=id||(current&&current.id);stopGame();$('#stage').classList.remove('on');document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search);if(view==='sky'){lobby.pause(false);if(gid){lobby.select(isleOf(gid));showCard(isleOf(gid))}}else if(id){tab=id;render();$('#board').scrollIntoView({block:'start'})}}
+$('#back').onclick=()=>closeStage();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#stage').classList.contains('on'))closeStage()});
+for(const ev of ['contextmenu','selectstart'])$('#stage').addEventListener(ev,e=>e.preventDefault());
+function route(){const id=location.hash.slice(1);if(GAMES.some(g=>g.id===id)){if(!current||current.id!==id)play(id)}else if(current)closeStage()}
+addEventListener('hashchange',route);
+
+/* ---------- floating islands lobby ---------- */
+const EXTRA=[
+ {id:'home',kind:'home',x:180,y:330,r:70,name:'High Scores',isle:'Trophy Tower'},
+ {id:'next',kind:'new',x:180,y:1050,r:36,name:'Next game',isle:'Mystery island',soon:true,desc:'A new island floats in here each time a new game launches.'}
+];
+const ISLES=[...EXTRA,...GAMES.filter(g=>g.isl).map(g=>({id:g.id,...g.isl,name:g.isl.title||g.title,isle:g.isl.name}))];
+const isleOf=id=>{const g=GAMES.find(x=>x.id===id);return g&&!g.isl&&g.group?(GAMES.find(x=>x.group===g.group&&x.isl)||g).id:id};
+let view='sky';try{if(localStorage.getItem('ha-view')==='list')view='list'}catch(e){}
+let cardId=null;
+const hint=$('#hint');
+let hinted=false;try{hinted=localStorage.getItem('ha-hinted')==='1'}catch(e){}
+function hideHint(){if(hinted)return;hinted=true;hint.style.opacity=0;try{localStorage.setItem('ha-hinted','1')}catch(e){}}
+if(hinted)hint.style.opacity=0;
+const lobby=window.HA_LOBBY($('#sky'),{islands:ISLES,bridges:[['home','basketball'],['home','space'],['basketball','space','cable'],['home','coffee','stones',[-.9,.12]],['home','bowling'],['coffee','pop30'],['pop30','bowling','stones'],['dragon','summit'],['dragon','pop30','garland',[.82,.06],[-.72,.12]],['lantern','dragon','stones'],['lantern','summit','stones'],['next','lantern','stones']],
+ sub:s=>s.id==='home'?'Trophy Tower':GAMES.some(g=>g.id===s.id)?(S.mine[s.id]?'Your best '+S.mine[s.id]:'Tap to play'):'',
+ onPick:s=>{hideHint();showCard(s.id)},onBack:()=>hideCard(),onMove:hideHint});
+function showCard(id){cardId=id;refreshCard();$('#icard').classList.add('show');lobby.labels(false)}
+function hideCard(keepCam){cardId=null;$('#icard').classList.remove('show');lobby.labels(true);if(!keepCam)lobby.clear()}
+window.refreshCard=function(){
+ if(!cardId)return;const el=$('#icard'),s=ISLES.find(x=>x.id===cardId),g=GAMES.find(x=>x.id===cardId);if(!s)return;
+ const head=`<div class="hd"><div><small>${esc(s.isle)}</small><h2>${esc(s.name)}</h2></div><button class="x" data-c="close" aria-label="Close">✕</button></div>`;
+ const grp=g&&g.group?GAMES.filter(x=>x.group===g.group):null;
+ if(grp){el.innerHTML=head+`<p>Pick a mode. Each one has its own leaderboard.</p><ul class="tops">${grp.map(x=>{const t=boardRows(x.id,'all')[0],m=S.mine[x.id];return `<li><div><b>${esc(x.mode)}</b><span>${m?'Your best '+esc(m)+' · ':''}${t?'Top '+esc(t.s)+' '+esc(t.name):'Nobody yet'}</span></div><button class="btn go" style="padding:8px 16px;font-size:16px" data-c="play" data-id="${x.id}">Play</button></li>`}).join('')}</ul>
+  <div class="acts"><button class="btn" data-c="board">Leaderboards</button></div>`}
+ else if(g){const top=boardRows(g.id,'all')[0],mine=S.mine[g.id];
+  el.innerHTML=head+`<p>${esc(g.how)}</p><div class="stats"><div>Your best<b>${mine?esc(mine):'–'}</b></div><div>Top score<b>${top?esc(top.s):'–'}</b></div><div>Leader<b>${top?esc(top.name):'Nobody yet'}</b></div></div>
+  <div class="acts"><button class="btn" data-c="board">Leaderboard</button><button class="btn go" data-c="play">Play</button></div>`}
+ else if(s.id==='home'){
+  el.innerHTML=head+`<p>The best score on every game, all time.</p><ul class="tops">${GAMES.map(x=>{const t=boardRows(x.id,'all')[0];return `<li><div><b>${esc(x.title)}</b><span>${t?esc(t.name):'Nobody yet'}</span></div><em>${t?esc(t.s):'–'}</em></li>`}).join('')}</ul>
+  <div class="acts"><button class="btn go" data-c="board">All leaderboards</button></div>`}
+ else el.innerHTML=head+`<p>${esc(s.desc)}</p><span class="soon">Coming soon</span>`;
+};
+$('#icard').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,id=cardId;
+ if(c==='close')hideCard();
+ else if(c==='play'){audio();play(b.dataset.id||id)}
+ else if(c==='board'){if(GAMES.some(g=>g.id===id))tab=id;setView('list');render();$('#board').scrollIntoView({block:'start'})}};
+function setView(v){view=v;try{localStorage.setItem('ha-view',v)}catch(e){}
+ $('#list').hidden=v!=='list';$('#viewbtn').textContent=v==='list'?'Islands':'List';
+ lobby.pause(v==='list');if(v==='list'){hideCard(true);hint.style.opacity=0}else if(!hinted)hint.style.opacity=1}
+$('#viewbtn').onclick=()=>setView(view==='list'?'sky':'list');
+$('#scoresbtn').onclick=()=>{if(view==='list'){$('#board').scrollIntoView({block:'start',behavior:'smooth'})}else{hideHint();lobby.select('home');showCard('home')}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cardId&&!$('#stage').classList.contains('on'))hideCard()});
+setView(view);
+const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px'));hro.observe($('.top'));
+
+render();refresh();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(location.hash.length>1){const wait=()=>{if(S.mode==='loading')return setTimeout(wait,300);route()};wait()}
+}
+</script>
+</body></html>
