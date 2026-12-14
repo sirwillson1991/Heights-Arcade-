@@ -95,12 +95,11 @@ const DECOR=[
 const GIFTS={painting:{n:"Lily's painting",coz:2},bowl:{n:"Biscuit's water bowl",coz:1},hoop:{n:"Coach Blake's mini hoop",coz:2}};
 const STAFF=[{n:'Trace',cost:500,stage:1,role:'Barista',perk:'Your first hire, in his Gesha cap. Trace serves customers on his own, even while you\'re away.',look:{skin:'#f3d2b6',hair:'#5a3d2a',shirt:'#d8402e',hood:1,cross:1,cap:'#3f6fa8',capTxt:'GESHA',style:0,pants:'#1c1c22',stripes:1,shoes:'#f4f1ec'}},
  {n:'Blake',cost:1200,stage:1,role:'Barista',perk:'Coach Blake, headphones always on. He works the counter with Trace and serves customers on his own, even while you\'re away.',look:{skin:'#f1cdb0',hair:'#3a2618',shirt:'#7a68a8',style:0,phones:'#5f7fae',shorts:1,pants:'#1e1c1f',shoes:'#1e1c1f'}},
- {n:'Priya',cost:2000,stage:2,role:'Barista',perk:'A third barista for the busy roastery. Priya serves customers on her own, even while you\'re away.',look:{skin:'#a8754e',hair:'#1e120c',shirt:'#f4e8d6',style:2}},
  {n:'Gracie',cost:3500,stage:2,role:'Head baker',perk:'Keeps the bakery case full. When a treat you sell runs low, Gracie bakes a fresh batch on her own. Needs the oven.',look:{skin:'#efc6a4',hair:'#4a2e1e',shirt:'#f3ead8',style:5,turtle:1,lattice:'#c9a44a',smile:1,pants:'#1e1c1f',shoes:'#1e1c1f'}},
  {n:'Josiah',cost:6500,stage:2,role:'Head roaster',perk:'Runs the roasting loft. Your roast sweet spot gets wider, and he roasts a batch of house beans whenever you run low.',look:{skin:'#f1c9a5',hair:'#6b4528',beard:'#8a5a34',shirt:'#c4612f',check:'#e9935e',collar:1,style:4,pants:'#24201f',shoes:'#9a9a9e'}},
  {n:'Olivia',cost:5000,stage:2,role:'Cookie Queen',perk:'Rules the cookie tray. Cookies sell for 50% more and customers ask for them more often. Needs cookies on the menu.',look:{skin:'#f1cfb4',hair:'#3a2618',shirt:'#cfae7f',style:6,crown:1,hoops:1,seams:1,smile:1,pants:'#1e1c1f',shoes:'#1e1c1f'}},
  {n:'Kristen',cost:4000,stage:2,role:'Entertainer',perk:'Plays guitar, fiddle, ukulele and accordion, tells jokes and juggles. The shop gets +4 coziness, so more customers come in and they tip more.',look:{skin:'#f1cdb4',hair:'#3a2618',shirt:'#5d6b3a',vest:'#1e1c1f',style:2,smile:1,pants:'#1e1c1f',shoes:'#1e1c1f'}}];
-const SERVERS=3;
+const SERVERS=2;
 const SIDX=n=>STAFF.findIndex(x=>x.n===n),hired=n=>SIDX(n)>=0&&SIDX(n)<S.staff,SBY=n=>STAFF[SIDX(n)];
 const REGULARS=[
  {id:'ruth',n:'Miss Ruth',fav:'latte',look:{skin:'#f1cfae',hair:'#e9e4dc',shirt:'#7f9a7a',style:2,glasses:1},
@@ -403,7 +402,7 @@ let injected=false,S_api=null;
 window.HA_GAMES.coffee={title:'Heights Coffee',start(box,api){
  api=api||{};S_api=api;
  if(!injected){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);injected=true}
- S=load();
+ S=load();if(S.staff>STAFF.length)S.staff=STAFF.length;
  box.innerHTML=`<div class="hc">
  <canvas class="hc-main" aria-label="Your coffee shop, seen from above like a little model"></canvas>
  <div class="hc-top">
