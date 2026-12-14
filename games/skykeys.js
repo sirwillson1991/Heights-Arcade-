@@ -1,8 +1,8 @@
 /* Heights Arcade: Sky Keys. A rhythm piano game on a 13-key piano (one octave, C to C, with every black key).
    Notes glide down sky lanes out of the setting sun; tap each key as its note reaches the ring and you play the song.
    Three modes, each its own leaderboard: keyseasy, keysmed, keyschaos. Each run is a 3-song set with a backing beat.
-   Hymn tunes are public domain (Beethoven 1824, "New Britain" 1830s, "Antioch" 1839, "Old Hundredth" 1551), arranged here.
-   The other songs are original to this game. */
+   Song 1 of every set is a public-domain hymn tune (Beethoven 1824, "New Britain" 1830s, "Antioch" 1839), arranged here.
+   Songs 2 and 3 are upbeat originals written for this game. */
 (function(){
 window.HA_GAMES=window.HA_GAMES||{};
 
@@ -82,30 +82,29 @@ const GOLD='E:1 G:1 A:1 G:1 E:1 D:1 C:2 D:1 E:1 G:1 E:1 D:2 -:2 E:1 G:1 A:1 H:1 
 const WORLD='H:1 B:.5 A:.5 G:1.5 F:.5 E:1 D:1 C:2 G:.5 A:1.5 A:.5 B:1.5 B:.5 H:3.5 '+R('H:.5 H:.5 B:.5 A:.5 G:.5 G:.5 F:.5 E:.5',2)+' E:.5 E:.5 E:.5 E:.5 E:.5 F:.5 G:1 F:.5 E:.5 D:.5 D:.5 D:.5 E:.5 F:1 E:.5 D:.5 C:1 H:1.5 A:.5 G:1 F:.5 E:.5 F:1 E:1 D:2 C:2';
 const GRACE='-:2 C:1 F:2 A:.5 F:.5 A:2 G:1 F:2 D:1 C:2 C:1 F:2 A:.5 F:.5 A:2 G:1 H:3 H:2 A:1 H:1.5 A:.5 F:1 C:2 D:1 F:1.5 D:.5 C:1 C:2 C:1 F:2 A:.5 F:.5 A:2 G:1 F:3';
 const GRACE2='-:2 C:1 C+F:2 A:.5 F:.5 A:2 G:1 F:2 D:1 C:2 C:1 C+F:2 A:.5 F:.5 A:2 G:1 F+H:3 H:2 A:1 H:1.5 A:.5 F:1 C:2 D:1 F:1.5 D:.5 C:1 C:2 C:1 C+F:2 A:.5 F:.5 A:2 G:1 C+F:3';
-const DL=(a,b,c,d,e,f,g,h)=>`${a}:2 ${b}:1 ${c}:1 ${d}:1 ${e}:1 ${f}:1 ${g}:1 ${h}:2 -:2`;
-const DOXO=[DL('F','F','E','D','C','F','G','A'),DL('A','A','A','G','F','Bb','A','G'),DL('F','G','A','G','F','D','E','F'),DL('H','A','F','G','Bb','A','G','F')].join(' ');
-const DOXO2=[DL('C+F','F','E','D','C','F','G','F+A'),DL('F+A','A','A','G','F','Bb','A','E+G'),DL('C+F','G','A','G','F','D','E','C+F'),DL('F+H','A','F','G','Bb','A','G','C+F')].join(' ');
 const HOP='G:.5 B:.5 H:.5 B:.5 G:1 D:1 E:.5 G:.5 H:.5 G:.5 E:1 -:1 Gb:.5 A:.5 H:.5 A:.5 Gb:1 D:1 G:1 B:1 D+G:1 -:1 G:.5 B:.5 H:.5 B:.5 G:.5 A:.5 B:1 B:.5 A:.5 G:.5 E:.5 G:1 -:1 E:.5 Gb:.5 G:.5 A:.5 B:.5 A:.5 Gb:1 G:2 D+G:1 -:1 Eb:.5 G:.5 Bb:.5 G:.5 Eb:1 -:1 F:.5 A:.5 H:.5 A:.5 F:1 -:1 Eb:.5 G:.5 Bb:.5 H:.5 Bb:1 G:1 Gb:1 A:1 D+Gb:1 -:1 G:.5 B:.5 H:.5 B:.5 G:1 D:1 E:.5 G:.5 H:.5 G:.5 E:1 -:1 Gb:.5 A:.5 H:.5 A:.5 B:.5 A:.5 Gb:.5 E:.5 G:1 D+G:1 G+B:1 -:1';
-const XA='G:1 G:1 Ab:1 Bb:1 Bb:1 Ab:1 G:1 F:1 Eb:1 Eb:1 F:1 G:1 G:1.5 F:.5 F:2',XA2='Eb+G:1 G:1 Ab:1 Bb:1 Eb+Bb:1 Ab:1 G:1 F:1 Eb+Bb:1 Eb:1 F:1 G:1 F:1.5 Eb:.5 Eb:2',XB='F:1 F:1 G:1 Eb:1 F:1 G:.5 Ab:.5 G:1 Eb:1 F:1 G:.5 Ab:.5 G:1 F:1 Eb:1 F:1 Eb+Bb:2';
-const XUP='C:.5 Db:.5 D:.5 Eb:.5 E:.5 F:.5 Gb:.5 G:.5 Ab:.5 A:.5 Bb:.5 B:.5 H:1 Eb+Bb:1',XDN='H:.5 B:.5 Bb:.5 A:.5 Ab:.5 G:.5 Gb:.5 F:.5 E:.5 Eb:.5 D:.5 Db:.5 C:1 C+Eb:1';
+const ROOF_V='A:1 A:1 G:1 E:1 F:1 F:1 E:1 C:1 E:1 E:1 D:1 C:1 D:2 -:2 A:1 A:1 G:1 E:1 F:1 A:1 G:1 F:1 E:1 D:1 C:1 D:1 E:2 -:1 G:1',ROOF_C='A:1 H:1 A:1 G:1 G:1 E:1 G:2 D:1 G:1 B:1 G:1 A:2 E:2 A:1 H:1 A:1 G:1 G:1 E:1 C:1 E:1 D:1 G:1 B:1 H:1 H:2 -:2';
+const CH_V='E:.5 G:.5 B:.5 G:.5 E:.5 G:.5 B:1 E:.5 G:.5 H:.5 G:.5 E:.5 G:.5 H:1 D:.5 G:.5 B:.5 G:.5 D:.5 G:.5 B:1 D:.5 Gb:.5 A:.5 Gb:.5 D:1 -:1 E:.5 G:.5 B:.5 H:.5 B:.5 G:.5 E:1 E:.5 G:.5 H:.5 B:.5 A:.5 G:.5 E:1 D:.5 E:.5 G:.5 A:.5 B:1 A:1 Gb:1 A:1 D+Gb:1 -:1',CH_C='H:.75 B:.75 G:.5 E:1 G:1 B:.75 A:.75 G:.5 D:1 G:1 A:.75 Gb:.75 D:.5 A:.5 B:.5 H:1 B:1 G+B:1 E:1 -:1 H:.75 B:.75 G:.5 E:1 G:1 B:.75 A:.75 G:.5 D:1 G:1 Bb:.5 A:.5 Bb:.5 H:.5 D+Bb:1 F:1 Gb:.5 A:.5 H:.5 A:.5 D+Gb:2';
+const WX=WORLD.replace('H:1 B:.5','E+H:1 B:.5').replace('C:2 G:.5','C+G:2 G:.5').replace('H:3.5','E+H:3.5').replace(/D:2 C:2$/,'D:2 C+E:2');
+const CUP='C:.5 Db:.5 D:.5 Eb:.5 E:.5 F:.5 Gb:.5 G:.5 Ab:.5 A:.5 Bb:.5 B:.5 H:1 E+G:1',CDN='H:.5 B:.5 Bb:.5 A:.5 Ab:.5 G:.5 Gb:.5 F:.5 E:.5 Eb:.5 D:.5 Db:.5 C:1 E+G:1',WCH='C G,C F,G C C,G C C G C,F C,G G,C';
 const LIGHTS='A:.75 A:.75 H:.5 A:.5 G:.5 E:1 F:.75 F:.75 A:.5 G:.5 F:.5 E:1 E:.5 G:.5 H:.5 G:.5 E+A:1 G:1 D:.5 G:.5 B:.5 G:.5 D+G:1 -:1 A:.75 A:.75 H:.5 B:.5 A:.5 Ab:.5 A:.5 F:.75 F:.75 A:.5 H:.5 A:.5 F:.5 A:.5 Ab:.5 B:.5 D:.5 B:.5 Ab:.5 B:.5 E:1 E+Ab:1 -:.5 E:.5 Ab:.5 B:.5 H:1 H:.5 A:.5 F:.5 A:.5 H:.5 A:.5 F+H:1 B:.5 G:.5 D:.5 G:.5 B:.5 G:.5 D+B:1 A:.5 E:.5 C:.5 E:.5 A:.5 E:.5 C+A:1 Ab:.5 E:.5 D:.5 E:.5 Ab:.5 B:.5 E+Ab:1 A:.75 A:.75 H:.5 A:.5 G:.5 E:1 F:.75 F:.75 A:.5 G:.5 F:.5 E:1 E:.5 G:.5 H:.5 E:.5 D:.5 G:.5 B:.5 D:.5 E+A:2 -:2';
 const RS1='C:.5 Eb:.5 G:.5 H:.5 G:.5 Eb:.5 C+G:1 Ab:.5 H:.5 Ab:.5 Eb:.5 Ab:.5 H:.5 Eb+Ab:1 Bb:.5 D:.5 F:.5 Bb:.5 F:.5 D:.5 D+Bb:1 G:.5 B:.5 D:.5 G:.5 B:.5 D:.5 G+B:1 C:.5 Db:.5 D:.5 Eb:.5 E:.5 F:.5 Gb:.5 G:.5 Ab:.5 A:.5 Bb:.5 B:.5 H:1 -:1 H:.5 Bb:.5 Ab:.5 G:.5 Ab:.5 Bb:.5 Eb+H:1 B:.5 A:.5 G:.5 F:.5 Eb:.5 D:.5 G+B:1';
 const RS2='C+Eb:.5 G:.5 C+Eb:.5 G:.5 H:.5 G:.5 Eb:.5 G:.5 Ab:.5 H:.5 Ab:.5 Eb:.5 Ab+H:1 Eb:.5 F:.5 Bb:.5 F:.5 D:.5 F:.5 Bb:.5 H:.5 Bb:.5 F:.5 B:.5 G:.5 D:.5 G:.5 B:.5 H:.5 D+B:1 H:.5 B:.5 Bb:.5 A:.5 Ab:.5 G:.5 Gb:.5 F:.5 E:.5 Eb:.5 D:.5 Db:.5 C:1 -:1 Ab+H:1 G+B:1 Ab+H:1 G+B:1 C+G:2 -:2';
 const SONGS={
  joy:{title:'Joyful, Joyful',by:'Hymn tune by Beethoven',sig:4,bpm:92,style:'hymn',mel:[JA,JA2,JB,JA2].join(' '),ch:'C G C G C G C G,C G,C G,C G C,G C G C G,C'},
- golden:{title:'Golden Hour',by:'New for Sky Keys',sig:4,bpm:96,style:'pop',mel:GOLD,ch:'C Am F G C Am F G F C F G C Am F,G C'},
- world:{title:'Joy to the World',by:'Hymn tune "Antioch"',sig:4,bpm:84,style:'hymn',mel:WORLD+' -:4 '+WORLD,ch:'C G,C F,G C C,G C C G C,F C,G G,C C C G,C F,G C C,G C C G C,F C,G G,C'},
+ golden:{title:'Golden Hour',by:'New for Sky Keys',sig:4,bpm:108,style:'alt',mel:GOLD+' '+GOLD,ch:R('C Am F G C Am F G F C F G C Am F,G C',2),en:'1111111022222220'+'3333333333333333'},
+ roof:{title:'Rooftop Run',by:'New for Sky Keys',sig:4,bpm:112,style:'alt',mel:[ROOF_V,ROOF_C,ROOF_C].join(' '),ch:'Am F C G Am F C G F C G Am F C G C F C G Am F C G C',en:'11111110'+'33333333'+'33333333'},
  grace:{title:'Amazing Grace',by:'Hymn tune "New Britain"',sig:3,bpm:108,style:'hymn',mel:GRACE+' '+GRACE2,ch:R('F F F Bb F F C C F F Bb F F F C F',2)},
- doxo:{title:'Doxology',by:'Hymn tune "Old Hundredth"',sig:4,bpm:100,style:'hymn',mel:DOXO+' '+DOXO2,ch:R('F Dm,C F F Bb,F C F C F F Bb,C F',2)},
- hopper:{title:'Cloud Hopper',by:'New for Sky Keys',sig:4,bpm:120,style:'pop',mel:HOP+' '+HOP,ch:R('G C D G G Em C,D G Eb F Eb D G C D G',2)},
- joyx:{title:'Joyful, Joyful (Chaos remix)',by:'Hymn tune by Beethoven',sig:4,bpm:156,style:'rush',mel:['@156',XA,XA2,XUP,XB,'@176',XA2,XB,XA2,XDN,'Eb+G:2 -:2'].join(' '),ch:'Eb Bb Eb Bb Eb Bb Eb Bb,Eb Ab Bb Bb,Eb Bb,Eb Bb Eb Eb Bb Eb Bb,Eb Bb,Eb Bb,Eb Bb Eb Eb Bb Eb Bb,Eb Ab Cm Eb'},
- lights:{title:'Island Lights',by:'New for Sky Keys',sig:4,bpm:128,style:'rush',mel:LIGHTS+' '+LIGHTS,ch:R('Am F C G Am F E E F G Am E Am F C,G Am',2)},
- rush:{title:'Sky Rush',by:'New for Sky Keys',sig:4,bpm:140,style:'rush',mel:['@140',RS1,RS2,'@160',RS1,RS2].join(' '),ch:R('Cm Ab Bb G Cm G Ab G Cm Ab Bb G Ab Cm Ab,G Cm',2)}
+ chalk:{title:'Sidewalk Chalk',by:'New for Sky Keys',sig:4,bpm:124,style:'alt',mel:[CH_V,CH_C,CH_V,CH_C].join(' '),ch:R('Em C G D Em C G D C G D Em C G Bb D',2),en:'11111110'+'33333333'+'22222220'+'33333333'},
+ hopper:{title:'Cloud Hopper',by:'New for Sky Keys',sig:4,bpm:126,style:'alt',mel:HOP+' '+HOP,ch:R('G C D G G Em C,D G Eb F Eb D G C D G',2),en:'1111111122222220'+'3333333333333333'},
+ worldx:{title:'Joy to the World (Chaos remix)',by:'Hymn tune "Antioch"',sig:4,bpm:150,style:'alt',mel:['@150',WX,CUP,'@172',WX,CDN,'C+G:2 -:2'].join(' '),ch:[WCH,'C G',WCH,'G C','C'].join(' '),en:'22222222222'+'20'+'33333333333'+'33'+'3'},
+ lights:{title:'Island Lights',by:'New for Sky Keys',sig:4,bpm:128,style:'alt',mel:LIGHTS+' '+LIGHTS,ch:R('Am F C G Am F E E F G Am E Am F C,G Am',2),en:'1111111033333333'+'2222222033333333'},
+ rush:{title:'Sky Rush',by:'New for Sky Keys',sig:4,bpm:140,style:'alt',mel:['@140',RS1,RS2,'@160',RS1,RS2].join(' '),ch:R('Cm Ab Bb G Cm G Ab G Cm Ab Bb G Ab Cm Ab,G Cm',2),en:'2222222233333330'+'3333333333333333'}
 };
 const MODES={
- keyseasy:{name:'Easy',songs:['joy','golden','world'],L:2.3,win:1.3},
- keysmed:{name:'Medium',songs:['grace','doxo','hopper'],L:1.75,win:1.1},
- keyschaos:{name:'Chaos',songs:['joyx','lights','rush'],L:1.3,win:1}
+ keyseasy:{name:'Easy',songs:['joy','golden','roof'],L:2.3,win:1.3},
+ keysmed:{name:'Medium',songs:['grace','chalk','hopper'],L:1.75,win:1.1},
+ keyschaos:{name:'Chaos',songs:['worldx','lights','rush'],L:1.3,win:1}
 };
 const ROOT={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
 function parseSong(S){
@@ -134,11 +133,15 @@ const DRUM={
  snare:(t,v=1)=>{noiseHit(t,.14,.22*v,'bandpass',1900);const o=AC.createOscillator();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(140,t+.08);const g=env(t,.12*v,.002,.08);o.connect(g).connect(OUT);o.start(t);o.stop(t+.12)},
  hat:(t,v=1)=>noiseHit(t,.035,.07*v,'highpass',7500),
  shake:(t,v=1)=>noiseHit(t,.06,.05*v,'highpass',5200),
+ clap:(t,v=1)=>{[0,.012,.024].forEach(d=>noiseHit(t+d,.05,.14*v,'bandpass',1300))},
  stick:t=>{const o=AC.createOscillator();o.type='square';o.frequency.value=1600;const g=env(t,.06,.001,.03);o.connect(g).connect(OUT);o.start(t);o.stop(t+.05)}
 };
 function bass(t,semi,dur,v=1){const f=65.41*2**(((semi%12)+12)%12/12);const o=AC.createOscillator();o.type='triangle';o.frequency.value=f;const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=f*2;const g2=AC.createGain();g2.gain.value=.3;const g=env(t,.26*v,.01,Math.max(.15,dur));o.connect(g);o2.connect(g2).connect(g);g.connect(OUT);o.start(t);o2.start(t);o.stop(t+dur+.4);o2.stop(t+dur+.4)}
 function pad(t,ch,dur,choir){const iv=ch.minor?[0,3,7]:[0,4,7];const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=choir?1400:1100;const g=AC.createGain();const v=choir?.06:.035;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.25,dur*.3));g.gain.setValueAtTime(v,t+Math.max(.05,dur-.15));g.gain.linearRampToValueAtTime(0,t+dur+.1);lp.connect(g).connect(OUT);
  iv.forEach((s,i)=>{const semi=(ch.r+s)%12;const f=130.81*2**((semi<5?semi+12:semi)/12);[0,1].forEach(k=>{const o=AC.createOscillator();o.type=choir?'sawtooth':'triangle';o.frequency.value=f*(k?1.004:.996);if(choir){const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5;lg.gain.value=f*.006;lfo.connect(lg).connect(o.frequency);lfo.start(t);lfo.stop(t+dur+.2)}o.connect(lp);o.start(t);o.stop(t+dur+.2)})})}
+function uke(t,ch,v=1){const iv=ch.minor?[0,3,7,12]:[0,4,7,12];const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(OUT);
+ iv.forEach((s,i)=>{const semi=(ch.r+s);const f=261.63*2**(((semi%12)+(s===12?12:0))/12);const at=t+i*.012;const o=AC.createOscillator();o.type='triangle';o.frequency.value=f;const o2=AC.createOscillator();o2.type='square';o2.frequency.value=f*2;const g2=AC.createGain();g2.gain.value=.08;const g=env(at,.05*v,.002,.22);o.connect(g);o2.connect(g2).connect(g);g.connect(lp);o.start(at);o2.start(at);o.stop(at+.3);o2.stop(at+.3)})}
+function sbass(t,semi,v=1){const f=65.41*2**((((semi%12)+12)%12)/12);const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(220,t+.15);const g=env(t,.2*v,.004,.17);o.connect(lp).connect(g).connect(OUT);o.start(t);o.stop(t+.25)}
 function chime(t,semis){semis.forEach((s,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=523.25*2**(s/12);const g=env(t+i*.07,.12,.005,.5);o.connect(g).connect(OUT);o.start(t+i*.07);o.stop(t+i*.07+.6)})}
 function thud(){if(!AC||isMuted())return;const t=AC.currentTime;const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);const g=env(t,.08,.003,.12);o.connect(g).connect(OUT);o.start(t);o.stop(t+.16)}
 
@@ -150,13 +153,25 @@ function buildRun(M){
   for(let i=0;i<S.sig;i++)events.push({t:T+i*beat,k:'stick'});
   P.notes.forEach(n=>notes.push({t:s0+P.timeOf(n.b),p:n.p,j:null,song:si}));
   const bars=Math.ceil(P.beats/S.sig);
+  const chordAt=b=>P.chords.find(c=>b>=c.b-1e-6&&b<c.b+c.len-1e-6)||P.chords[P.chords.length-1];
   for(let bar=0;bar<bars;bar++){const b0=bar*S.sig;
+   if(S.style==='alt'){const e=+((S.en||'')[bar]||3),bt=x=>s0+P.timeOf(b0+x);
+    if(e===0){for(let i=0;i<6;i++)events.push({t:bt(i*.5),k:'snare',v:.2+i*.1});for(const x of [3,3.25,3.5,3.75])events.push({t:bt(x),k:'snare',v:.9});continue}
+    for(const x of e===1?[0,2.5]:e===2?[0,1.5,2.5]:(bar%2?[0,1,2,3,3.5]:[0,1,2,3]))events.push({t:bt(x),k:'kick',v:e===3?1:.8});
+    for(const x of [1,3]){if(e===1)events.push({t:bt(x),k:'clap',v:.6});else{events.push({t:bt(x),k:'snare',v:e===3?1:.7});if(e===3)events.push({t:bt(x),k:'clap',v:.8})}}
+    if(e===2)for(let x=0;x<4;x+=.5)events.push({t:bt(x),k:'hat',v:x%1?1:.6});
+    if(e===3)for(let x=0;x<4;x+=.5)events.push({t:bt(x),k:'hat',v:x%1?1.5:.5});
+    for(const x of [0,1,1.5,2.5,3,3.5])events.push({t:bt(x),k:'uke',ch:chordAt(b0+x),v:x%1?.7:1});
+    if(e===1)for(const x of [0,2])events.push({t:bt(x),k:'bass',r:chordAt(b0+x).r,d:.5,v:.8});
+    else for(let x=0;x<4;x+=.5){const ch=chordAt(b0+x);events.push({t:bt(x),k:'sbass',r:ch.r+(e===3&&x%1?12:0),v:x%1?.75:1})}
+    if(e>=2)P.chords.filter(c=>c.b>=b0-1e-6&&c.b<b0+S.sig-1e-6).forEach(c=>events.push({t:s0+P.timeOf(c.b),k:'pad',ch:c,d:P.timeOf(c.b+c.len)-P.timeOf(c.b)}));
+    continue}
    const step=(S.style==='rush'?.5:.5);
    for(let x=0;x<S.sig;x+=step){const tb=s0+P.timeOf(b0+x),on=x%1===0;
     if(S.style==='hymn'){if(x===0)events.push({t:tb,k:'kick',v:.7});else if(S.sig===4&&x===2)events.push({t:tb,k:'kick',v:.45});events.push({t:tb,k:'shake',v:on?1:.6})}
     else if(S.style==='pop'){if(x===0||x===2||x===2.5&&bar%2)events.push({t:tb,k:'kick',v:.85});if(x===1||x===3)events.push({t:tb,k:'snare',v:.8});events.push({t:tb,k:'hat',v:on?.8:1})}
     else{if(on)events.push({t:tb,k:'kick',v:.9});if(x===1||x===3)events.push({t:tb,k:'snare'});if(!on)events.push({t:tb,k:'hat',v:1.3});else events.push({t:tb,k:'hat',v:.6})}}}
-  P.chords.forEach(ch=>{const t0=s0+P.timeOf(ch.b),t1=s0+P.timeOf(ch.b+ch.len);events.push({t:t0,k:'pad',ch,d:t1-t0});
+  if(S.style!=='alt')P.chords.forEach(ch=>{const t0=s0+P.timeOf(ch.b),t1=s0+P.timeOf(ch.b+ch.len);events.push({t:t0,k:'pad',ch,d:t1-t0});
    if(S.style==='hymn')events.push({t:t0,k:'bass',r:ch.r,d:t1-t0});
    else if(S.style==='pop'){for(let x=0;x<ch.len;x+=1){const tb=s0+P.timeOf(ch.b+x);events.push({t:tb,k:'bass',r:x%2?ch.r+7:ch.r,d:60/S.bpm*.8})}}
    else{for(let x=0;x<ch.len;x+=.5){const tb=s0+P.timeOf(ch.b+x);events.push({t:tb,k:'bass',r:ch.r,d:.14,v:x%1?.7:1})}}});
@@ -255,7 +270,7 @@ function start(box,api,id){
  function schedule(t){
   if(!AC){return}
   while(ei<run.events.length&&run.events[ei].t<t+.15){const e=run.events[ei++];if(e.t<t-.05||isMuted())continue;const at=AC.currentTime+Math.max(0,e.t-t);
-   if(e.k==='pad')pad(at,e.ch,e.d,streak>=50);else if(e.k==='bass')bass(at,e.r,e.d,e.v||1);else DRUM[e.k](at,e.v)}
+   if(e.k==='pad')pad(at,e.ch,e.d,streak>=50);else if(e.k==='bass')bass(at,e.r,e.d,e.v||1);else if(e.k==='uke')uke(at,e.ch,e.v);else if(e.k==='sbass')sbass(at,e.r,e.v);else DRUM[e.k](at,e.v)}
  }
  function songAt(t){let s=run.songs[0];for(const x of run.songs)if(t>=x.t0-2.6)s=x;return s}
 
