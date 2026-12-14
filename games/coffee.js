@@ -95,11 +95,12 @@ const DECOR=[
 const GIFTS={painting:{n:"Lily's painting",coz:2},bowl:{n:"Biscuit's water bowl",coz:1},hoop:{n:"Coach Blake's mini hoop",coz:2}};
 const STAFF=[{n:'Trace',cost:500,stage:1,role:'Barista',perk:'Your first hire, in his Gesha cap. Trace serves customers on his own, even while you\'re away.',look:{skin:'#f3d2b6',hair:'#5a3d2a',shirt:'#d8402e',hood:1,cross:1,cap:'#3f6fa8',capTxt:'GESHA',style:0,pants:'#1c1c22',stripes:1,shoes:'#f4f1ec'}},
  {n:'Blake',cost:1200,stage:1,role:'Barista',perk:'Coach Blake, headphones always on. He works the counter with Trace and serves customers on his own, even while you\'re away.',look:{skin:'#f1cdb0',hair:'#3a2618',shirt:'#7a68a8',style:0,phones:'#5f7fae',shorts:1,pants:'#1e1c1f',shoes:'#1e1c1f'}},
+ {n:'Ainzlee',cost:2000,stage:2,role:'Barista',perk:'The third barista for the busy roastery. Ainzlee serves customers on her own, even while you\'re away.',look:{skin:'#f3cfb6',hair:'#c9a56a',shirt:'#5a5a60',style:5,glasses:1,smile:1,noApron:1,pants:'#1e1c1f',shoes:'#e8e2d8'}},
  {n:'Gracie',cost:3500,stage:2,role:'Head baker',perk:'Keeps the bakery case full. When a treat you sell runs low, Gracie bakes a fresh batch on her own. Needs the oven.',look:{skin:'#efc6a4',hair:'#4a2e1e',shirt:'#f3ead8',style:5,turtle:1,lattice:'#c9a44a',smile:1,pants:'#1e1c1f',shoes:'#1e1c1f'}},
  {n:'Josiah',cost:6500,stage:2,role:'Head roaster',perk:'Runs the roasting loft. Your roast sweet spot gets wider, and he roasts a batch of house beans whenever you run low.',look:{skin:'#f1c9a5',hair:'#6b4528',beard:'#8a5a34',shirt:'#c4612f',check:'#e9935e',collar:1,style:4,pants:'#24201f',shoes:'#9a9a9e'}},
  {n:'Olivia',cost:5000,stage:2,role:'Cookie Queen',perk:'Rules the cookie tray. Cookies sell for 50% more and customers ask for them more often. Needs cookies on the menu.',look:{skin:'#f1cfb4',hair:'#3a2618',shirt:'#cfae7f',style:6,crown:1,hoops:1,seams:1,smile:1,pants:'#1e1c1f',shoes:'#1e1c1f'}},
  {n:'Kristen',cost:4000,stage:2,role:'Entertainer',perk:'Plays guitar, fiddle, ukulele and accordion, tells jokes and juggles. The shop gets +4 coziness, so more customers come in and they tip more.',look:{skin:'#f1cdb4',hair:'#3a2618',shirt:'#5d6b3a',vest:'#1e1c1f',style:2,smile:1,pants:'#1e1c1f',shoes:'#1e1c1f'}}];
-const SERVERS=2;
+const SERVERS=3;
 const SIDX=n=>STAFF.findIndex(x=>x.n===n),hired=n=>SIDX(n)>=0&&SIDX(n)<S.staff,SBY=n=>STAFF[SIDX(n)];
 const REGULARS=[
  {id:'ruth',n:'Miss Ruth',fav:'latte',look:{skin:'#f1cfae',hair:'#e9e4dc',shirt:'#7f9a7a',style:2,glasses:1},
@@ -128,9 +129,9 @@ const roastWord=p=>p<.3?'green and grassy':p<.42?'very light':p<.52?'light':p<.6
 const LAYOUT=[
  {N:7,H:0,queue:[[3.7,4.2],[4.55,4.8],[5.35,5.4],[6.05,6.0],[6.6,6.6]],spawn:[8.4,6.3],bar:[[3.5,1.35],[2.5,1.35]],
   seats:[{x:.95,y:4.7,z:.5},{x:.95,y:5.6,z:.5},{x:5.6,y:1.05,z:.5}],tables:[]},
- {N:8,H:4.4,queue:[[4.3,3.05],[5.25,3.35],[6.2,3.65],[7.15,3.95],[7.9,4.6],[7.7,5.5]],spawn:[9.3,4.7],bar:[[2.9,.8],[4.7,.8],[3.8,.8]],
+ {N:8,H:4.4,queue:[[4.3,3.05],[5.25,3.35],[6.2,3.65],[7.15,3.95],[7.9,4.6],[7.7,5.5]],spawn:[9.3,4.7],bar:[[2.9,.8],[4.7,.8],[3.8,.8],[5.5,.4]],
   tables:[[2.1,5.3],[4.2,6.9],[6.7,6.6]]},
- {N:10,H:4.6,queue:[[4.3,3.05],[5.25,3.35],[6.2,3.65],[7.15,3.95],[8.1,4.25],[9,4.7],[9.6,5.5]],spawn:[11.2,5.2],bar:[[2.9,.8],[4.7,.8],[3.8,.8]],
+ {N:10,H:4.6,queue:[[4.3,3.05],[5.25,3.35],[6.2,3.65],[7.15,3.95],[8.1,4.25],[9,4.7],[9.6,5.5]],spawn:[11.2,5.2],bar:[[2.9,.8],[4.7,.8],[3.8,.8],[5.5,.4]],
   tables:[[2.1,5.4],[4.3,7.6],[6.9,7.6],[8.9,6.6],[2,8.4]]}
 ];
 for(const L of LAYOUT)if(L.tables.length){L.seats=L.tables.flatMap(([x,y])=>[{x:x-.62,y,z:.5},{x,y:y-.62,z:.5}])}
@@ -1014,7 +1015,7 @@ window.HA_GAMES.coffee={title:'Heights Coffee',start(box,api){
   // baristas
   const nb=loft()?0:1+Math.min(S.staff,L.bar.length-1,SERVERS);
   for(let i=0;i<nb;i++){const [bx,by]=L.bar[i];const look=i===0?{skin:'#e3b48c',hair:'#5a3422',shirt:'#f4e8d6',style:1,pants:'#3a2419'}:Object.assign({pants:'#3a2419'},STAFF[i-1].look);
-   items.push({d:bx+by,f:()=>person(bx,by,0,look,{apron:!(look.hood||look.phones),hop:i===0&&brew?Math.abs(Math.sin(T*6))*.15:0})})}
+   items.push({d:bx+by,f:()=>person(bx,by,0,look,{apron:!(look.hood||look.phones||look.noApron),hop:i===0&&brew?Math.abs(Math.sin(T*6))*.15:0})})}
   if(!loft())for(const c of custs){
    const sit=c.state==='sit';const z=sit?.45:0;
    items.push({d:c.x+c.y+(sit?.02:0),f:()=>{
