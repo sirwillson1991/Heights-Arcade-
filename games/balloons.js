@@ -1,5 +1,5 @@
 /* Heights Arcade: Balloon Pop. Tap balloons as they float up. Four modes, each with its own leaderboard:
-   pop30 (30 seconds), popblue (only the blues, 3 hearts), popx (Extreme Balloons, 30 seconds of chaos), popendless (until 10 get away). */
+   pop30 (30 seconds), popblue (only the blues, 3 hearts), popx (Extreme Balloons, 30 seconds of chaos), popendless (until 10 get away), popmillion (lifetime total toward 1,000,000). */
 (function(){
 window.HA_GAMES=window.HA_GAMES||{};
 const COL={
@@ -187,4 +187,76 @@ function start(box,api,id){
  return {stop(){cancelAnimationFrame(raf);ro.disconnect();cv.remove();if(doneBtn)doneBtn.remove()}};
 }
 for(const id in MODES)window.HA_GAMES[id]={start:(box,api)=>start(box,api,id)};
+/* ---------- A Million: a constant swarm. Swipe or tap to pop. Your total carries over between visits. ---------- */
+const GOAL=1000000;
+function startMillion(box,api){
+ const KEY='ha-million:'+(api.name||'Player');
+ let saved=0;try{saved=+localStorage.getItem(KEY)||0}catch(e){}
+ let total=Math.max(saved,+api.best||0),session=0,lastSaved=total;
+ const fmt=n=>Math.floor(n).toLocaleString('en-US');
+ const cv=document.createElement('canvas');cv.style.cssText='display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
+ box.appendChild(cv);const ctx=cv.getContext('2d');
+ const btn=document.createElement('button');btn.textContent='Save & stop';
+ btn.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:3;font:800 16px Nunito,sans-serif;padding:10px 20px;border-radius:999px;border:0;background:#ff6b4a;color:#fff;box-shadow:0 3px 0 rgba(42,22,54,.25);user-select:none;-webkit-user-select:none';
+ box.appendChild(btn);
+ let W=1,H=1,dpr=1,R=20,bg=null,SPR=[];
+ const cols=['blue','pink','yellow','green','purple','orange','teal'];
+ function sprite(col,r){const C=COL[col],ry=r*1.18,w=Math.ceil(r*2+6),h=Math.ceil(ry*2+r*1.6+6),c=document.createElement('canvas');c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+  const x=w/2,y=ry+3;g.strokeStyle='rgba(80,60,100,.45)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y+ry+3);g.quadraticCurveTo(x+r*.3,y+ry+r*.7,x,y+ry+r*1.5);g.stroke();
+  g.beginPath();g.moveTo(x,y+ry-2);g.lineTo(x-r*.13,y+ry+r*.13);g.lineTo(x+r*.13,y+ry+r*.13);g.closePath();g.fillStyle=C[0];g.fill();
+  const gr=g.createRadialGradient(x-r*.35,y-ry*.4,r*.1,x,y,r*1.25);gr.addColorStop(0,C[1]);gr.addColorStop(.45,C[0]);gr.addColorStop(1,C[0]);
+  g.beginPath();g.ellipse(x,y,r,ry,0,0,7);g.fillStyle=gr;g.fill();g.beginPath();g.ellipse(x-r*.38,y-ry*.42,r*.16,ry*.26,-.5,0,7);g.fillStyle='rgba(255,255,255,.6)';g.fill();
+  return {c,w,h,ox:x,oy:y}}
+ let B=[];
+ function newB(b,anywhere){b.r=R*rnd(.75,1.25);b.ci=Math.floor(Math.random()*cols.length);b.x=rnd(b.r,W-b.r);b.y=anywhere?rnd(-b.r,H+b.r*2):H+b.r*rnd(1.3,6);b.vy=H/rnd(2.2,4.2);b.ph=rnd(0,7);b.zig=rnd(.8,2);b.amp=R*rnd(.5,1.4);b.t=0;return b}
+ function resize(){
+  W=box.clientWidth||360;H=box.clientHeight||600;dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  R=Math.max(16,Math.min(26,Math.min(W,H)*.048));SPR=cols.map(c=>sprite(c,R));
+  const g=document.createElement('canvas');g.width=cv.width;g.height=cv.height;const x=g.getContext('2d');const gr=x.createLinearGradient(0,0,0,cv.height);gr.addColorStop(0,'#86c6f0');gr.addColorStop(.55,'#ffd9b0');gr.addColorStop(1,'#ffb38f');x.fillStyle=gr;x.fillRect(0,0,g.width,g.height);bg=g;
+  const N=Math.round(Math.max(90,Math.min(240,W*H/1500)));while(B.length<N)B.push(newB({},true));B.length=N;for(const b of B)if(b.x>W)b.x=rnd(b.r,W-b.r);
+ }
+ const ro=new ResizeObserver(resize);ro.observe(box);resize();
+ // pooled particles
+ const PN=400,P=[...Array(PN)].map(()=>({life:0,t:1}));let pi=0;
+ function burst(b){const c=COL[cols[b.ci]];for(let i=0;i<5;i++){const p=P[pi++%PN],a=rnd(0,7),s=rnd(100,260);p.x=b.x;p.y=b.y;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s-50;p.t=0;p.life=rnd(.25,.45);p.c=c[i%2];p.w=rnd(3,7)}}
+ let texts=[],sndT=0,milestone=Math.floor(total/1000),done=false;
+ function popB(b){total++;session++;burst(b);newB(b,false);
+  const now=performance.now();if(now-sndT>45){sndT=now;api.tone(rnd(520,820),.05,'triangle',.12,-300)}
+  const m=Math.floor(total/1000);if(m>milestone){milestone=m;api.sfx('power');texts.push({txt:fmt(m*1000)+'!',t:0,life:1.6})}
+  if(total>=GOAL&&!done)finish(true)}
+ function popAt(px,py){for(const b of B){const dx=(px-b.x)/(b.r+14),dy=(py-b.y)/(b.r*1.18+14);if(dx*dx+dy*dy<=1)popB(b)}}
+ const ptrs=new Map();
+ function pt(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(done)return;const p=pt(e);ptrs.set(e.pointerId,p);popAt(p[0],p[1]);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q||done)return;const p=pt(e),d=Math.hypot(p[0]-q[0],p[1]-q[1]),n=Math.max(1,Math.ceil(d/14));for(let i=1;i<=n;i++)popAt(q[0]+(p[0]-q[0])*i/n,q[1]+(p[1]-q[1])*i/n);ptrs.set(e.pointerId,p)});
+ const up=e=>ptrs.delete(e.pointerId);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ for(const ev of ['contextmenu','selectstart','dblclick'])cv.addEventListener(ev,e=>e.preventDefault());
+ function save(){if(total!==lastSaved){lastSaved=total;try{localStorage.setItem(KEY,String(total))}catch(e){}}}
+ const saver=setInterval(save,2000);
+ function finish(win){if(done)return;done=true;save();btn.remove();
+  setTimeout(()=>{cancelAnimationFrame(raf);api.finish(total,win?`You popped a MILLION balloons! ${fmt(session)} this visit.`:`${fmt(session)} popped this visit. ${fmt(GOAL-total)} to go to a million.`)},win?2500:200)}
+ btn.onclick=()=>finish(false);
+ let raf=0,last=performance.now();
+ function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  for(const b of B){b.t+=dt;b.y-=b.vy*dt;b.x+=Math.cos(b.t*b.zig+b.ph)*b.amp*b.zig*dt;if(b.y<-b.r*3)newB(b,false);
+   const s=SPR[b.ci],k=b.r/R;ctx.drawImage(s.c,b.x-s.ox*k,b.y-s.oy*k,s.w*k,s.h*k)}
+  for(const p of P){if(p.t>=p.life)continue;p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;ctx.globalAlpha=Math.max(0,1-p.t/p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x-p.w/2,p.y-p.w/4,p.w,p.w/2)}
+  ctx.globalAlpha=1;
+  // counter
+  const fs=Math.min(W*.11,52),pw=Math.min(W-24,420),px=(W-pw)/2,py=10,ph=fs*1.9;
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(px,py,pw,ph,18):ctx.rect(px,py,pw,ph);ctx.fill();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#2a1636';ctx.font=`800 ${fs}px "Baloo 2",sans-serif`;ctx.fillText(fmt(total),W/2,py+fs*.62);
+  const bx=px+14,bw=pw-28,by=py+fs*1.25,bh=Math.max(8,fs*.2);ctx.fillStyle='rgba(42,22,54,.12)';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#ff6b4a';ctx.fillRect(bx,by,Math.max(2,bw*Math.min(1,total/GOAL)),bh);
+  ctx.font=`700 ${Math.max(12,fs*.27)}px Nunito,sans-serif`;ctx.fillStyle='#6b5a7a';ctx.fillText(`of 1,000,000  ·  ${fmt(session)} this visit`,W/2,by+bh+Math.max(10,fs*.26));
+  for(const x of texts){x.t+=dt;const f=x.t/x.life;ctx.globalAlpha=1-f*f;ctx.font=`800 ${fs*1.3}px "Baloo 2",sans-serif`;ctx.lineWidth=8;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(x.txt,W/2,H*.45-f*60);ctx.fillStyle='#e8584a';ctx.fillText(x.txt,W/2,H*.45-f*60)}
+  ctx.globalAlpha=1;texts=texts.filter(x=>x.t<x.life);
+  if(session===0&&!done){ctx.font=`800 ${Math.min(W*.065,28)}px "Baloo 2",sans-serif`;ctx.lineWidth=7;ctx.strokeStyle='#fff';const y=H*.55;ctx.strokeText('Swipe through them to pop!',W/2,y);ctx.fillStyle='#2a1636';ctx.fillText('Swipe through them to pop!',W/2,y)}
+  if(done&&total>=GOAL){ctx.font=`800 ${Math.min(W*.12,64)}px "Baloo 2",sans-serif`;ctx.lineWidth=10;ctx.strokeStyle='#fff';ctx.strokeText('ONE MILLION!',W/2,H*.5);ctx.fillStyle='#e8584a';ctx.fillText('ONE MILLION!',W/2,H*.5)}
+ }
+ raf=requestAnimationFrame(frame);
+ return {stop(){save();clearInterval(saver);cancelAnimationFrame(raf);ro.disconnect();cv.remove();btn.remove()}};
+}
+window.HA_GAMES.popmillion={start:startMillion};
 })();
+
