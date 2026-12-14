@@ -40,7 +40,7 @@ window.HA_LOBBY = function (cv, opt) {
     ell(c, x, ty, r, ry, k(P.grassD)); waterfall(c, x + r * .42, y + ry * .85, r * .12, r * 1.5, t);
     ell(c, x, y, r, ry, k(P.grass)); ell(c, x - r * .2, y - ry * .18, r * .55, ry * .45, k(mix(P.grass, '#ffffff', .18)));
   }
-  const TREES = { summit: [[-.76, .06, .1], [.72, .12, .09]], balloons: [[-.76, .06, .1], [.74, .12, .09]], home: [[-.68, .05, .15], [.66, 0, .13], [-.45, .2, .11]], volcano: [[-.72, .08, .11], [.7, .1, .1]], farm: [[-.78, 0, .11], [-.6, .18, .09]], cafe: [[.62, -.05, .12], [-.75, .1, .1]], bowling: [[-.66, 0, .12], [.68, .05, .11]], launch: [[-.72, .05, .1]], court: [[-.75, .02, .11], [.75, .1, .09]], lantern: [[-.74, .04, .11], [.72, .1, .1]], new: [[-.4, 0, .12], [.3, .05, .1]] };
+  const TREES = { summit: [[-.76, .06, .1], [.72, .12, .09]], balloons: [[-.76, .06, .1], [.74, .12, .09]], home: [[-.68, .05, .15], [.66, 0, .13], [-.45, .2, .11]], volcano: [[-.72, .08, .11], [.7, .1, .1]], farm: [[-.78, 0, .11], [-.6, .18, .09]], cafe: [[.62, -.05, .12], [-.75, .1, .1]], bowling: [[-.66, 0, .12], [.68, .05, .11]], launch: [[-.72, .05, .1]], court: [[-.75, .02, .11], [.75, .1, .09]], lantern: [[-.74, .04, .11], [.72, .1, .1]], piano: [[-.78, .06, .1], [.76, .1, .09]], new: [[-.4, 0, .12], [.3, .05, .1]] };
   const TOP = {
     home(c, x, y, r, t) {
       const H = r * 1.3, bw = r * .3, tw = r * .19, F = 6, cols = ['#ff6b4a', '#ffc83d', '#5bc0eb', '#9b5de5', '#3ddc97', '#ff8fab'];
@@ -135,6 +135,26 @@ window.HA_LOBBY = function (cv, opt) {
       circ(c, hx + r * .1, hy - r * .1, r * .045, '#ffd36b'); circ(c, hx + r * .1, hy - r * .1, r * .1, 'rgba(255,214,120,' + (.2 + N * .3) + ')');
       for (let i = 0; i < 4; i++) { const a = t * .6 + i * 1.7, fx = x + Math.cos(a) * r * .7, fy = y - r * .35 + Math.sin(a * 1.3) * r * .2; circ(c, fx, fy, r * .025, 'rgba(255,240,170,' + (.4 + .5 * Math.abs(Math.sin(t * 2 + i))) + ')'); }
     },
+    piano(c, x, y, r, t) {
+      // white gazebo with a pink dome and a lilac grand piano inside, music notes drifting up
+      ell(c, x, y - r * .02, r * .52, r * .15, k('#eadbd0')); ell(c, x, y - r * .05, r * .48, r * .12, k('#fffaf3'));
+      for (const cx of [-.32, .32]) rect(c, x + cx * r - r * .018, y - r * .56, r * .036, r * .5, k('#f2e6dc'));
+      const py = y - r * .1, pc = k('#b9a3ee'), pd = k('#8b6cf0');
+      rect(c, x - r * .17, py - r * .02, r * .025, r * .1, k('#4a3560')); rect(c, x + r * .12, py - r * .02, r * .025, r * .1, k('#4a3560'));
+      c.beginPath(); c.moveTo(x - r * .22, py); c.lineTo(x + r * .2, py); c.quadraticCurveTo(x + r * .26, py - r * .1, x + r * .08, py - r * .12); c.lineTo(x - r * .22, py - r * .12); c.closePath(); c.fillStyle = pc; c.fill();
+      rect(c, x - r * .06, py - r * .3, r * .015, r * .19, k('#4a3560'));
+      poly(c, [[x - r * .22, py - r * .12], [x + r * .14, py - r * .13], [x + r * .02, py - r * .32], [x - r * .2, py - r * .2]], pd);
+      rect(c, x - r * .27, py - r * .07, r * .07, r * .025, k('#fff8ec'));
+      for (const cx of [-.46, .46]) rect(c, x + cx * r - r * .025, y - r * .56, r * .05, r * .54, k('#ffffff'));
+      c.beginPath(); c.moveTo(x - r * .58, y - r * .55); c.quadraticCurveTo(x, y - r * 1.02, x + r * .58, y - r * .55); c.closePath(); c.fillStyle = k('#ff9fb5'); c.fill();
+      c.beginPath(); c.moveTo(x - r * .58, y - r * .55); c.quadraticCurveTo(x - r * .3, y - r * .86, x, y - r * .8); c.lineTo(x, y - r * .55); c.closePath(); c.fillStyle = k('#ffc0cf'); c.fill();
+      rect(c, x - r * .6, y - r * .57, r * 1.2, r * .045, k('#ffe0a0')); circ(c, x, y - r * .82, r * .04, '#ffcf40');
+      for (let i = 0; i < 5; i++) { const f = i / 4; circ(c, x - r * .52 + f * r * 1.04, y - r * .5 + Math.sin(f * Math.PI) * r * .05, r * .022, N > .3 ? '#ffe08a' : (i % 2 ? '#ffcf40' : '#ff8a6a')); }
+      if (N > .3) circ(c, x, y - r * .25, r * .45, 'rgba(255,214,120,' + (N * .25) + ')');
+      for (let i = 0; i < 3; i++) { const ph = ((t * .22 + i / 3) % 1 + 1) % 1, nx = x + r * (.2 + .12 * i) + Math.sin(ph * 6 + i) * r * .08, ny = y - r * .7 - ph * r * .7, s = r * .07;
+        c.globalAlpha = Math.sin(ph * Math.PI); const col = i % 2 ? '#8b6cf0' : '#e8584a'; ell(c, nx, ny, s * .55, s * .4, col); rect(c, nx + s * .4, ny - s * 1.5, s * .14, s * 1.5, col); if (i === 1) rect(c, nx + s * .4, ny - s * 1.5, s * .6, s * .14, col); }
+      c.globalAlpha = 1;
+    },
     new(c, x, y, r) {
       rect(c, x - r * .02, y - r * .45, r * .04, r * .45, k('#8a5a3c')); rect(c, x - r * .2, y - r * .6, r * .4, r * .22, k('#fff6e6')); c.fillStyle = '#9b5de5'; c.font = '800 ' + Math.max(7, r * .2) + 'px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y - r * .49);
     }
@@ -187,6 +207,16 @@ window.HA_LOBBY = function (cv, opt) {
     for (let i = 1; i < n; i++) { const [x, y] = pt(i / n), sw = RM ? 0 : Math.sin(t * 1.4 + i) * 2, ex = x + sw, ey = y - 11;
       c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey + 4); c.stroke(); ell(c, ex, ey, 4, 5, k(cols[i % 5])); ell(c, ex - 1.3, ey - 1.8, 1.1, 1.5, 'rgba(255,255,255,.6)'); }
   }
+  // a bridge of piano keys, white planks with black keys on top, and a music note hopping across
+  function keysBridge(c, ax, ay, bx, by, t, ph) {
+    const L = Math.hypot(bx - ax, by - ay), n = Math.max(7, Math.round(L / 9)), at = f => [ax + (bx - ax) * f, ay + (by - ay) * f - Math.sin(f * Math.PI) * L * .1];
+    const ang = Math.atan2(by - ay, bx - ax), w = L / n;
+    for (let i = 0; i < n; i++) { const f = (i + .5) / n, [x, y] = at(f), a = ang + Math.cos(f * Math.PI) * -.3;
+      c.save(); c.translate(x, y); c.rotate(a); rect(c, -w * .46, -1, w * .92, 7, k('#d9c3b0')); rect(c, -w * .46, -2.5, w * .92, 6, k('#fff8ec'));
+      if ([0, 1, 3, 4, 5].includes(i % 7)) rect(c, w * .26, -4.5, w * .42, 4.5, k('#3b2750')); c.restore(); }
+    const f = ((t * .18 + ph) % 1 + 1) % 1, [x, y0] = at(f), y = y0 - 6 - Math.abs(Math.sin(f * n * Math.PI)) * 7;
+    ell(c, x, y, 3.2, 2.4, '#e8584a'); rect(c, x + 2.2, y - 9, 1.2, 9, '#e8584a'); rect(c, x + 2.2, y - 9, 3.5, 1.2, '#e8584a');
+  }
   function balloon(c, x, y, s) {
     c.strokeStyle = 'rgba(60,40,60,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - s * .35, y + s * .4); c.lineTo(x - s * .18, y + s * 1.05); c.moveTo(x + s * .35, y + s * .4); c.lineTo(x + s * .18, y + s * 1.05); c.stroke();
     circ(c, x, y, s * .55, '#ff6b4a'); c.save(); c.beginPath(); c.arc(x, y, s * .55, 0, 7); c.clip(); rect(c, x - s * .12, y - s, s * .24, s * 2, '#ffcf40'); rect(c, x - s * .55, y - s, s * .14, s * 2, '#ffcf40'); rect(c, x + s * .41, y - s, s * .14, s * 2, '#ffcf40'); c.restore();
@@ -196,7 +226,7 @@ window.HA_LOBBY = function (cv, opt) {
 
   /* ---------- world + camera ---------- */
   const IS = opt.islands, idx = id => IS.findIndex(s => s.id === id);
-  const WW = 360, WH = 1120;
+  const WW = 360, WH = 1300;
   const cam = { x: 180, y: 330, z: 1, tx: 180, ty: 330, tz: 1, vx: 0, vy: 0, sel: null, uz: 1 };
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const bob = (i, t) => RM ? 0 : Math.sin(t * .8 + i * 1.3) * 4;
@@ -217,13 +247,13 @@ window.HA_LOBBY = function (cv, opt) {
     sky(c, w, h, T, cam.y * cam.z);
     c.save(); c.translate(w / 2, h / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
     const Pp = IS.map((s, i) => [s.x, s.y + bob(i, T)]);
-    // links: [a, b, type, [dx,dy] anchor on a, [dx,dy] anchor on b] (anchors in island radii). type: bridge (default), stones, cable, garland
+    // links: [a, b, type, [dx,dy] anchor on a, [dx,dy] anchor on b] (anchors in island radii). type: bridge (default), stones, cable, garland, keys
     const ends = L => { const [a, b, , ao, bo] = L, i = idx(a), j = idx(b); if (i < 0 || j < 0) return null; const A = Pp[i], B = Pp[j], dx = B[0] - A[0], dy = B[1] - A[1], D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D, ri = IS[i].r, rj = IS[j].r;
       return [ao ? A[0] + ao[0] * ri : A[0] + ux * ri * .8, ao ? A[1] + ao[1] * ri : A[1] + uy * ri * .3 + 6, bo ? B[0] + bo[0] * rj : B[0] - ux * rj * .8, bo ? B[1] + bo[1] * rj : B[1] - uy * rj * .3 + 6]; };
     const links = opt.bridges || [];
-    links.forEach(L => { if ((L[2] || 'bridge') !== 'bridge') return; const e = ends(L); if (e) bridge(c, ...e, T); });
+    links.forEach((L, n) => { const ty = L[2] || 'bridge'; if (ty !== 'bridge' && ty !== 'keys') return; const e = ends(L); if (!e) return; if (ty === 'keys') keysBridge(c, ...e, T, n * 1.3); else bridge(c, ...e, T); });
     IS.map((s, i) => i).sort((a, b) => IS[a].y - IS[b].y).forEach(i => island(c, IS[i], Pp[i][0], Pp[i][1], T));
-    links.forEach((L, n) => { const ty = L[2] || 'bridge'; if (ty === 'bridge') return; const e = ends(L); if (!e) return;
+    links.forEach((L, n) => { const ty = L[2] || 'bridge'; if (ty === 'bridge' || ty === 'keys') return; const e = ends(L); if (!e) return;
       if (ty === 'stones') stones(c, ...e, T, n * 1.9); else if (ty === 'cable') cable(c, ...e, T, n * 2.3); else if (ty === 'garland') garland(c, ...e, T); });
     const bi = idx('dragon'), hi = idx('home');
     if (bi >= 0 && hi >= 0) { const f = (1 - Math.cos(T * .25)) / 2; balloon(c, Pp[bi][0] + (Pp[hi][0] - Pp[bi][0]) * f + 30, Pp[bi][1] - 60 + (Pp[hi][1] - Pp[bi][1]) * f - Math.sin(f * Math.PI) * 40, 16); }

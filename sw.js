@@ -3,7 +3,7 @@
 // Scoreboard calls (Supabase) are never cached.
 const CACHE = 'heights-arcade-v1';
 const CORE = ['./', 'index.html', 'lobby.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'games/basketball.js', 'games/bowling.js', 'games/space.js', 'games/balloons.js', 'games/coffee.js', 'games/dragon.js', 'games/summit.js', 'games/lantern.js'];
+  'games/basketball.js', 'games/bowling.js', 'games/space.js', 'games/balloons.js', 'games/coffee.js', 'games/dragon.js', 'games/summit.js', 'games/lantern.js', 'games/skykeys.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
