@@ -199,7 +199,8 @@ window.HA_LOBBY = function (cv, opt) {
     if (s.kind === 'new') c.globalAlpha = .55 + .15 * Math.sin(t);
     base(c, x, y, r, t);
     for (const [dx, dy, sz] of TREES[s.kind] || []) tree(c, x + dx * r, y + dy * r * .36, sz * r);
-    TOP[s.kind](c, x, y, r, t, s);
+    if (s.parts) [...s.parts].sort((a, b) => a[2] - b[2]).forEach(([kd, dx, dy, sz]) => { for (const [tx, ty, ts] of TREES[kd] || []) if (Math.abs(dx + tx * sz) < .9) tree(c, x + (dx + tx * sz) * r, y + (dy + ty * sz) * r * .36, ts * sz * r); TOP[kd](c, x + dx * r, y + dy * r * .36, r * sz, t, s); });
+    else TOP[s.kind](c, x, y, r, t, s);
     if (s.kind === 'new') { c.globalAlpha = .35; for (let i = 0; i < 3; i++) cloud(c, x + ((t * 6 + i * r * .8) % (r * 2.4)) - r * 1.2, y + r * (.1 + i * .2), r * .4); }
     c.globalAlpha = 1;
   }
@@ -261,7 +262,7 @@ window.HA_LOBBY = function (cv, opt) {
 
   /* ---------- world + camera ---------- */
   const IS = opt.islands, idx = id => IS.findIndex(s => s.id === id);
-  const WW = 360, WH = 1520;
+  const WW = 360, WH = 1010;
   const cam = { x: 180, y: 330, z: 1, tx: 180, ty: 330, tz: 1, vx: 0, vy: 0, sel: null, uz: 1 };
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const bob = (i, t) => RM ? 0 : Math.sin(t * .8 + i * 1.3) * 4;
@@ -290,7 +291,7 @@ window.HA_LOBBY = function (cv, opt) {
     IS.map((s, i) => i).sort((a, b) => IS[a].y - IS[b].y).forEach(i => island(c, IS[i], Pp[i][0], Pp[i][1], T));
     links.forEach((L, n) => { const ty = L[2] || 'bridge'; if (ty === 'bridge' || ty === 'keys') return; const e = ends(L); if (!e) return;
       if (ty === 'stones') stones(c, ...e, T, n * 1.9); else if (ty === 'cable') cable(c, ...e, T, n * 2.3); else if (ty === 'garland') garland(c, ...e, T); });
-    const bi = idx('dragon'), hi = idx('home');
+    const bi = idx('cozy') >= 0 ? idx('cozy') : idx('dragon'), hi = idx('home');
     if (bi >= 0 && hi >= 0) { const f = (1 - Math.cos(T * .25)) / 2; balloon(c, Pp[bi][0] + (Pp[hi][0] - Pp[bi][0]) * f + 30, Pp[bi][1] - 60 + (Pp[hi][1] - Pp[bi][1]) * f - Math.sin(f * Math.PI) * 40, 16); }
     const s = T * .45; for (let j = 1; j < 14; j++) { const q = s - j * .05; circ(c, 180 + 130 * Math.sin(q), 615 + 55 * Math.sin(2 * q), 1.4, 'rgba(255,255,255,' + (.8 - j * .05) + ')'); }
     plane(c, 180 + 130 * Math.sin(s), 615 + 55 * Math.sin(2 * s), Math.atan2(110 * Math.cos(2 * s), 130 * Math.cos(s)), 9);

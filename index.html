@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .icard .acts .btn{flex:1;font-size:18px}
 .soon{display:inline-block;background:var(--gold);color:var(--plum);font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin-top:8px}
 .h17{display:flex;gap:8px;margin-top:10px}.h17 input{flex:1;font:700 18px Nunito;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}.h17err{color:#c43d2f;font-weight:800;min-height:1.2em;margin:6px 0 0}
+.fams li{grid-template-columns:minmax(0,1fr) auto}.fams .chip{padding:8px 16px;font-size:16px}.fams .modes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.fams details{grid-column:1/-1;font-size:14px;color:var(--mut)}.fams summary{cursor:pointer;font-weight:800;min-height:28px}.fams details p{margin:4px 0 2px;font-size:14px}
 .tops{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .tops li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 12px}
 .tops b{display:block;font-size:15px}
@@ -200,6 +201,8 @@ const GAMES=[
  {id:'archerymove',group:'archery',mode:'Moving Targets',tab:'Moving Targets',title:'Bullseye Bluff: Moving Targets',how:'Hold anywhere to pull back the bow, drag to aim, and let go to shoot. The wind pushes every arrow sideways, so check the flag and aim a little into it. Let the bow draw all the way or the arrow drops short, and do not hold too long or your aim starts to wobble. Moving Targets: 60 seconds, as many arrows as you like. Targets glide past on clouds. Ring points count x2 on the middle row and x3 on the far row.',file:'games/archery.js',art:ARART},
  {id:'archeryballoons',group:'archery',mode:'Balloon Shoot',tab:'Balloon Shoot',title:'Bullseye Bluff: Balloon Shoot',how:'Hold anywhere to pull back the bow, drag to aim, and let go to shoot. The wind pushes every arrow sideways, so check the flag and aim a little into it. Let the bow draw all the way or the arrow drops short, and do not hold too long or your aim starts to wobble. Balloon Shoot: 60 seconds. Balloons float up out of the clouds. Close ones are worth 1, farther ones 2 or 3, and gold balloons are worth 5.',file:'games/archery.js',art:ARART},
  {id:'gnome',hangar:true,title:'Gnome Crossing',how:'Help a little gnome cross a cozy forest. Tap to hop forward and swipe left, right or down to step aside (arrow keys on a computer). Dodge hedgehogs, deer and a badger with a wheelbarrow, ride logs and lily pads across the brook, and sneak past sleeping bears before they roll over. Pink mushrooms bounce you two rows ahead. Keep moving or the owl scoops you up. Score is rows hopped plus 3 per acorn.',file:'games/gnome.js',art:GNART},
+ {id:'forehead',hangar:true,url:'forehead/',title:'Forehead!',how:'A heads-up style guessing game for a group. Hold the phone on your forehead while friends give clues. Tilt down when you get it, tilt up to pass. Word decks and picture decks for kids who can\'t read yet. No scores.'},
+ {id:'wander',hangar:true,url:'wandering-world/',title:'The Wandering World',how:'Work in progress: a red-bearded wanderer and his dog Scout explore a painted valley, cross a creek and wake an old tower. No scores yet.'},
 ];
 /* Hangar 17: a password-locked island where new games are tested before they go public.
    This lock only keeps casual players out (the site is static). To change the password, put the new
@@ -208,7 +211,8 @@ const H17='se6cm9l1l4';
 function h17hash(w){w=String(w).trim().toLowerCase();let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<w.length;i++){const ch=w.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 let h17=false;try{h17=localStorage.getItem('ha-h17')===H17}catch(e){}
 const seen=g=>!g.hangar||h17;
-const shown=()=>GAMES.filter(seen);
+const scored=g=>!g.url;
+const shown=()=>GAMES.filter(g=>seen(g)&&scored(g));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -254,7 +258,7 @@ function render(){renderStatus();renderCards();renderBoard();if(window.refreshCa
 async function refresh(){
  if(!CFG.url||!CFG.key)return loadLocal();
  try{
-  const ids=GAMES.map(g=>g.id).join(',');
+  const ids=GAMES.filter(scored).map(g=>g.id).join(',');
   const q=v=>api(`${v}?select=game,player_id,name,score,created_at&game=in.(${ids})&order=score.desc,created_at.asc&limit=1000`);
   const [all,mon,cnt]=await Promise.all([q('leaderboard'),q('leaderboard_month'),api('players?select=id',{headers:{Prefer:'count=exact',Range:'0-0'}})]);
   const grp=rows=>{const o={};for(const x of rows||[]){(o[x.game]=o[x.game]||[]).push({id:x.player_id,name:x.name,s:x.score,t:x.created_at})}return o};
@@ -355,12 +359,13 @@ function flushSub(){clearTimeout(subQ.t);subQ.t=null;const id=subQ.id,v=subQ.v;s
 async function play(id){
  const g=GAMES.find(x=>x.id===id);if(!g)return;
  if(!seen(g)){if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(view==='sky'){lobby.select('hangar17');showCard('hangar17')}return}
- if(!me()&&S.mode==='shared')return askName(()=>play(id));
+ if(!g.url&&!me()&&S.mode==='shared')return askName(()=>play(id));
  current=g;
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
  lobby.pause(true);hideCard(true);
  $('#gtitle').textContent=g.title;$('#stage').classList.add('on');document.body.style.overflow='hidden';
  const box=$('#box');box.innerHTML='<div class="loading">Loading…</div>';
+ if(g.url){box.innerHTML=`<iframe src="${g.url}" title="${esc(g.title)}" allow="accelerometer; gyroscope; fullscreen; autoplay" style="border:0;width:100%;height:100%;display:block;background:#fff"></iframe>`;return}
  try{if(g.lib)await loadScript(g.lib);await loadScript(g.file)}catch(e){box.innerHTML='<div class="loading">This game could not load. Check your connection and try again.</div>';return}
  if(current!==g)return;
  box.innerHTML='';
@@ -393,23 +398,36 @@ addEventListener('hashchange',route);
 
 /* ---------- floating islands lobby ---------- */
 const EXTRA=[
- {id:'home',kind:'home',x:180,y:330,r:70,name:'High Scores',isle:'Trophy Tower'},
- {id:'hangar17',kind:'hangar',x:258,y:1405,r:48,name:'Hangar 17',isle:'Restricted area',locked:!h17},
- {id:'next',kind:'new',x:120,y:1345,r:36,name:'Next game',isle:'Mystery island',soon:true,desc:'A new island floats in here each time a new game launches.'}
+ {id:'home',kind:'home',x:180,y:420,r:70,name:'High Scores',isle:'Trophy Tower'},
+ {id:'hangar17',kind:'hangar',x:184,y:900,r:52,name:'Hangar 17',isle:'Restricted area',locked:!h17}
 ];
-const ISLES=[...EXTRA,...GAMES.filter(g=>g.isl).map(g=>({id:g.id,...g.isl,name:g.isl.title||g.title,isle:g.isl.name}))];
-const isleOf=id=>{const g=GAMES.find(x=>x.id===id);if(g&&g.hangar)return 'hangar17';return g&&!g.isl&&g.group?(GAMES.find(x=>x.group===g.group&&x.isl)||g).id:id};
+/* Island groups: each island holds a few games. parts = little scenes drawn on it: [kind, dx, dy, size] in island radii. */
+const CLUSTERS=[
+ {id:'sports',name:'Sports Island',isle:'Shoot, roll and aim',x:94,y:180,r:66,games:['basketball','bowling','archery'],parts:[['court',-.44,-.2,.52],['archery',.5,-.25,.5],['bowling',.02,.6,.46]]},
+ {id:'fair',name:'Arcade Fair',isle:'Quick high-score games',x:268,y:205,r:66,games:['pop30','space','keyseasy'],parts:[['launch',.48,-.25,.5],['piano',-.46,-.2,.5],['balloons',0,.6,.48]]},
+ {id:'cozy',name:'Cozy Village',isle:'Relax and come back daily',x:92,y:665,r:66,games:['coffee','dragon'],parts:[['volcano',.42,-.15,.56],['cafe',-.4,.15,.56]]},
+ {id:'adventure',name:'Adventure Peak',isle:'Journeys and puzzles',x:270,y:680,r:66,games:['summit','lantern'],parts:[['summit',-.34,-.15,.6],['lantern',.44,.2,.5]]}
+].map(c=>({...c,kind:'combo'}));
+const ISLES=[...EXTRA,...CLUSTERS];
+const famOf=id=>{const g=GAMES.find(x=>x.id===id);return g&&!g.isl&&g.group?(GAMES.find(x=>x.group===g.group&&x.isl)||g).id:id};
+const isleOf=id=>{const g=GAMES.find(x=>x.id===id);if(!g)return id;if(g.hangar)return 'hangar17';const f=famOf(id),c=CLUSTERS.find(c=>c.games.includes(f));return c?c.id:id};
 let view='sky';try{if(localStorage.getItem('ha-view')==='list')view='list'}catch(e){}
 let cardId=null;
 const hint=$('#hint');
 let hinted=false;try{hinted=localStorage.getItem('ha-hinted')==='1'}catch(e){}
 function hideHint(){if(hinted)return;hinted=true;hint.style.opacity=0;try{localStorage.setItem('ha-hinted','1')}catch(e){}}
 if(hinted)hint.style.opacity=0;
-const lobby=window.HA_LOBBY($('#sky'),{islands:ISLES,bridges:[['home','basketball'],['home','space'],['basketball','space','cable'],['home','coffee','stones',[-.9,.12]],['home','bowling'],['coffee','pop30'],['pop30','bowling','stones'],['dragon','summit'],['dragon','pop30','garland',[.82,.06],[-.72,.12]],['lantern','dragon','stones'],['lantern','summit','stones'],['keyseasy','lantern','keys'],['archery','keyseasy','stones'],['next','archery','stones'],['next','hangar17','stones',null,[-.86,.1]]],
- sub:s=>s.id==='home'?'Trophy Tower':s.id==='hangar17'?(h17?'Test games':'Locked'):GAMES.some(g=>g.id===s.id)?(S.mine[s.id]?'Your best '+S.mine[s.id]:'Tap to play'):'',
+const lobby=window.HA_LOBBY($('#sky'),{islands:ISLES,bridges:[['home','sports'],['home','fair'],['sports','fair','cable',[.86,-.02],[-.86,.04]],['home','cozy','stones'],['home','adventure'],['cozy','adventure','garland',[.86,.06],[-.86,.1]],['cozy','hangar17','stones'],['adventure','hangar17','stones']],
+ sub:s=>s.id==='home'?'Trophy Tower':s.id==='hangar17'?(h17?'Test games':'Locked'):s.games?s.games.length+' games':GAMES.some(g=>g.id===s.id)?(S.mine[s.id]?'Your best '+S.mine[s.id]:'Tap to play'):'',
  onPick:s=>{hideHint();showCard(s.id)},onBack:()=>hideCard(),onMove:hideHint});
 function showCard(id){cardId=id;refreshCard();$('#icard').classList.add('show');lobby.labels(false)}
 function hideCard(keepCam){cardId=null;$('#icard').classList.remove('show');lobby.labels(true);if(!keepCam)lobby.clear()}
+function famRow(id){const g=GAMES.find(x=>x.id===id);if(!g)return '';
+ const modes=g.group?GAMES.filter(x=>x.group===g.group):null,name=modes?(g.isl&&g.isl.title)||g.title.split(':')[0]:g.title;
+ const t=boardRows(g.id,'all')[0],m=S.mine[g.id];
+ const sub=g.url?'Prototype · no scores':modes?modes.length+' modes, each with its own board':(m?'Your best '+esc(m)+' · ':'')+(t?'Top '+esc(t.s)+' '+esc(t.name):'Nobody yet');
+ const btn=(x,l)=>`<button class="btn go chip" data-c="play" data-id="${x.id}">${esc(l)}</button>`;
+ return `<li><div><b>${esc(name)}</b><span>${sub}</span></div>${modes?'':btn(g,g.url?'Open':'Play')}${modes?`<div class="modes">${modes.map(x=>btn(x,x.mode)).join('')}</div>`:''}<details><summary>How to play</summary><p>${esc(g.how)}</p></details></li>`}
 window.refreshCard=function(){
  if(!cardId)return;const el=$('#icard'),s=ISLES.find(x=>x.id===cardId),g=GAMES.find(x=>x.id===cardId);if(!s)return;
  const head=`<div class="hd"><div><small>${esc(s.isle)}</small><h2>${esc(s.name)}</h2></div><button class="x" data-c="close" aria-label="Close">✕</button></div>`;
@@ -419,13 +437,15 @@ window.refreshCard=function(){
  else if(g){const top=boardRows(g.id,'all')[0],mine=S.mine[g.id];
   el.innerHTML=head+`<p>${esc(g.how)}</p><div class="stats"><div>Your best<b>${mine?esc(mine):'–'}</b></div><div>Top score<b>${top?esc(top.s):'–'}</b></div><div>Leader<b>${top?esc(top.name):'Nobody yet'}</b></div></div>
   <div class="acts"><button class="btn" data-c="board">Leaderboard</button><button class="btn go" data-c="play">Play</button></div>`}
+ else if(s.games){el.innerHTML=head+`<ul class="tops fams">${s.games.map(famRow).join('')}</ul>
+  <div class="acts"><button class="btn" data-c="board">Leaderboards</button></div>`}
  else if(s.id==='home'){
   el.innerHTML=head+`<p>The best score on every game, all time.</p><ul class="tops">${shown().map(x=>{const t=boardRows(x.id,'all')[0];return `<li><div><b>${esc(x.title)}</b><span>${t?esc(t.name):'Nobody yet'}</span></div><em>${t?esc(t.s):'–'}</em></li>`}).join('')}</ul>
   <div class="acts"><button class="btn go" data-c="board">All leaderboards</button></div>`}
  else if(s.id==='hangar17'){
   if(!h17)el.innerHTML=head+`<p>Authorized gnomes only. New games get tested in here before they go public. Enter the password to open the hangar.</p>
    <form class="h17" data-f="h17"><input id="h17pw" type="password" autocomplete="off" placeholder="Password" aria-label="Hangar 17 password"><button class="btn go" type="submit">Unlock</button></form><p class="h17err" id="h17err" role="alert"></p>`;
-  else{const list=GAMES.filter(x=>x.hangar);el.innerHTML=head+`<p>Games being tested before they go public. Scores here only show to people who have the password.</p><ul class="tops">${list.map(x=>{const t=boardRows(x.id,'all')[0],m=S.mine[x.id];return `<li><div><b>${esc(x.title)}</b><span>${m?'Your best '+esc(m)+' · ':''}${t?'Top '+esc(t.s)+' '+esc(t.name):'Nobody yet'}</span></div><button class="btn go" style="padding:8px 16px;font-size:16px" data-c="play" data-id="${x.id}">Play</button></li>`}).join('')||'<li><div><b>Empty for now</b><span>The next new game lands here.</span></div></li>'}</ul>
+  else{const list=GAMES.filter(x=>x.hangar);el.innerHTML=head+`<p>Games being tested before they go public. Scores here only show to people who have the password.</p><ul class="tops fams">${list.map(x=>famRow(x.id)).join('')||'<li><div><b>Empty for now</b><span>The next new game lands here.</span></div></li>'}</ul>
    <div class="acts"><button class="btn" data-c="lock">Lock hangar</button><button class="btn" data-c="board">Leaderboards</button></div>`}}
  else el.innerHTML=head+`<p>${esc(s.desc)}</p><span class="soon">Coming soon</span>`;
 };
@@ -433,7 +453,7 @@ $('#icard').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const 
  if(c==='close')hideCard();
  else if(c==='lock')setH17(false);
  else if(c==='play'){audio();play(b.dataset.id||id)}
- else if(c==='board'){if(GAMES.some(g=>g.id===id))tab=id;else if(id==='hangar17'){const f=GAMES.find(g=>g.hangar);if(f)tab=f.id}setView('list');render();$('#board').scrollIntoView({block:'start'})}};
+ else if(c==='board'){const cl=CLUSTERS.find(x=>x.id===id);if(cl)tab=cl.games[0];else if(GAMES.some(g=>g.id===id))tab=id;else if(id==='hangar17'){const f=GAMES.find(g=>g.hangar);if(f)tab=f.id}setView('list');render();$('#board').scrollIntoView({block:'start'})}};
 
 function setH17(on){h17=on;try{on?localStorage.setItem('ha-h17',H17):localStorage.removeItem('ha-h17')}catch(e){}
  const isl=ISLES.find(x=>x.id==='hangar17');if(isl)isl.locked=!on;if(!on&&GAMES.some(g=>g.id===tab&&g.hangar))tab='basketball';render();refreshCard()}
