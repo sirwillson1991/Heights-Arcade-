@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Wandering World: Hazel</title>
+<meta name="claude:search" content="A fast, whimsical side-scrolling squirrel adventure through a painterly autumn valley. Play as Hazel, a squirrel in an acorn-cap helmet with a slingshot: scamper, flip, climb trees, glide on her tail, bounce on mushrooms and leaping fish, shoo crows, outrun a playful dog, chase off a hawk from an old tower and ride the wind to a sunset overlook. Collect acorns and five golden acorns, best time saved.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a2238">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="grade"></div>
+  <div id="vignette"></div>
+  <div id="iris"></div>
+
+  <div id="hudL">
+    <div class="chip"><svg viewBox="0 0 24 24" class="ico"><ellipse cx="12" cy="14.5" rx="6.2" ry="7" fill="#c98c4a" stroke="#4a2316" stroke-width="1.6"/><path d="M4.6 10.4c0-3.4 3.3-5 7.4-5s7.4 1.6 7.4 5z" fill="#7a5330" stroke="#4a2316" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.4c0-1.6.8-2.6 2.4-3" stroke="#4a2316" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><b id="ammo">0</b></div>
+    <div id="gold"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="timer">0:00</div>
+  </div>
+  <div id="hud">
+    <button class="round" id="btnPause" aria-label="Pause">
+      <svg viewBox="0 0 32 32"><rect x="10" y="8" width="4" height="16" rx="1.6" fill="currentColor"/><rect x="18" y="8" width="4" height="16" rx="1.6" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <button id="sling" aria-label="Slingshot: tap to shoot, drag back to aim">
+    <svg viewBox="0 0 48 48"><path d="M24 44V27M24 27L14 10M24 27l10-17" fill="none" stroke="#4a2316" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 44V27M24 27L14 10M24 27l10-17" fill="none" stroke="#b07a46" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 10q10 14 20 0" fill="none" stroke="#e0574a" stroke-width="2"/></svg>
+    <span id="slingCount">0</span>
+  </button>
+  <div id="pad"><div id="padKnob"></div></div>
+
+  <div id="title-card"><div class="t"></div><div class="s"></div></div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+
+  <div id="intro" class="overlay show">
+    <div class="intro-inner">
+      <div class="kicker">The Wandering World · the squirrel's way</div>
+      <h1>Hazel</h1>
+      <p class="lede">One squirrel, one slingshot, a whole valley of treetops.</p>
+      <div class="btns">
+        <button id="btnBegin" class="pill">Start the run</button>
+        <button id="btnContinue" class="pill ghost" style="display:none">Continue</button>
+      </div>
+      <p id="introBest" class="best"></p>
+      <ul class="howto">
+        <li class="t"><b>Left side:</b> hold and slide to scamper. Slide up on a trunk to climb.</li>
+        <li class="t"><b>Right side:</b> tap to jump, tap again to flip, hold to glide.</li>
+        <li class="t"><b>Slingshot:</b> tap to shoot, or drag back from it to aim.</li>
+        <li class="k"><b>Keyboard:</b> arrows to move and climb, Space to jump, flip and glide, F to shoot, or click and drag to aim.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay">
+    <div class="panel">
+      <h2>Paused</h2>
+      <p class="sub">Catch your breath, Hazel.</p>
+      <div class="col">
+        <button class="pill" id="btnResume">Keep going</button>
+        <button class="pill ghost" id="btnSound">Sound: on</button>
+        <button class="pill ghost" id="btnMusic">Music: on</button>
+        <button class="pill ghost" id="btnCheckpoint">Back to last stump</button>
+        <button class="pill ghost" id="btnRestart">New run</button>
+      </div>
+      <p class="keys">Keyboard: arrows or WASD to move, Space to jump, F to shoot, click and drag to aim, P to pause.</p>
+    </div>
+  </div>
+
+  <div id="end" class="overlay">
+    <div class="panel endcard">
+      <div class="kicker">Sunset Overlook</div>
+      <h2>Hazel made it to the top of the world</h2>
+      <dl>
+        <dt>Time</dt><dd id="endTime"></dd>
+        <dt>Acorns</dt><dd id="endAcorns"></dd>
+        <dt>Golden acorns</dt><dd id="endGold"></dd>
+        <dt>Crows shooed</dt><dd id="endCrows"></dd>
+      </dl>
+      <p class="sub" id="endHint"></p>
+      <div class="row2">
+        <button class="pill" id="btnAgain">Run it again</button>
+        <button class="pill ghost" id="btnRoam">Keep exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate" class="overlay">
+    <div class="rot-inner">
+      <svg viewBox="0 0 120 120" class="phone"><rect x="38" y="18" width="44" height="84" rx="9" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="92" r="3" fill="currentColor"/></svg>
+      <p>Turn your phone sideways to scamper.</p>
+      <button class="pill ghost" id="btnPortrait">Play in portrait</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/palettes.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/wanderer.js"></script>
+<script src="js/dog.js"></script>
+<script src="js/level.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/squirrel.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
