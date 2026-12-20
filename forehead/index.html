@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b1446">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Forehead</title>
+<meta name="claude:search" content="Forehead is a pass-the-phone guessing party game like charades. Hold the phone on your forehead, friends give clues, and you tilt down when you guess right or up to pass, or tap the sides. Decks cover theme park characters, rides, songs, Christmas, animals and Bible stories, with a picture mode for kids who can't read yet. Night-sky castle-fireworks look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#1b1446;--sky2:#2d1f6b;--gold:#ffcf4a;--pink:#ff6fa8;--mint:#3ee0a8;--orange:#ff9442;--ink:#fff8ea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#1b1446}html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 110%,#5b2f8f 0%,var(--sky2) 40%,var(--sky) 100%) fixed;color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{display:none;min-height:100vh;min-height:100dvh}
+.screen.on{display:flex}
+#home{flex-direction:column;align-items:center;padding:18px 16px 40px}
+.hero{width:100%;max-width:900px;display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.hero svg{width:92px;height:auto;flex:none}
+h1{font-size:44px;line-height:1.05;margin:0;font-weight:800;color:var(--gold);text-shadow:0 3px 0 #b5418a}
+.hero p{margin:2px 0 0;opacity:.85;font-size:16px}
+.bar{width:100%;max-width:900px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:flex;background:#0006;border-radius:99px;padding:4px}
+.seg button{padding:8px 16px;border-radius:99px;min-height:44px;font-weight:800;background:none;opacity:.75}
+.seg button.on{background:var(--gold);color:#2a1650;opacity:1}
+.lbl{font-size:14px;opacity:.75;margin-inline:4px 0}
+.decks{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.deck{border-radius:20px;padding:14px 14px 12px;text-align:left;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 5px 0 #0005;transition:transform .1s}
+.deck:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+.deck b{font-size:21px;line-height:1.1;font-weight:800}
+.deck small{font-size:14px;opacity:.9}
+.deck .pic{font-size:34px;line-height:1}
+.tip{max-width:900px;width:100%;margin-top:18px;background:#0004;border-radius:16px;padding:12px 16px;font-size:15px;opacity:.9}
+.tip b{color:var(--gold)}
+/* play */
+#play{position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--sky);transition:background .15s}
+#play.good{background:var(--mint)}
+#play.pass{background:var(--orange)}
+#timer{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:30px;font-weight:800;color:var(--gold)}
+#timer.hurry{color:var(--pink)}
+#scoreTag{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right));font-size:20px;font-weight:800;opacity:.85}
+#quit{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));background:#0005;border-radius:99px;padding:6px 14px;min-height:44px;font-size:15px;z-index:3}
+#card{padding:0 6vw;z-index:1;pointer-events:none}
+#emoji{font-size:min(46vh,40vw);line-height:1.05;display:none}
+#word{font-size:min(17vh,11vw);line-height:1.02;font-weight:800;overflow-wrap:balance;text-wrap:balance}
+#play.pics #emoji{display:block}
+#play.pics #word{font-size:min(8vh,6vw);opacity:.8;font-weight:600}
+#msg{font-size:min(12vh,9vw);font-weight:800}
+#sub{font-size:min(5vh,4.5vw);opacity:.85;margin-top:8px}
+.zones{position:absolute;inset:0;display:flex}
+.zones button{flex:1;background:none;display:flex;align-items:flex-end;padding:0 0 calc(14px + env(safe-area-inset-bottom));font-size:16px;font-weight:800;opacity:.5}
+.zones .z-pass{justify-content:flex-start;padding-left:calc(18px + env(safe-area-inset-left))}
+.zones .z-good{justify-content:flex-end;padding-right:calc(18px + env(safe-area-inset-right))}
+#play.idle .zones{display:none}
+#rotate{display:none;position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));left:0;right:0;font-size:16px;opacity:.85}
+@media (orientation:portrait){#play.ready #rotate{display:block}}
+/* results */
+#done{flex-direction:column;align-items:center;padding:24px 16px 40px}
+#done h2{font-size:52px;line-height:1;margin:6px 0 0;color:var(--gold)}
+#done .of{opacity:.85;margin-bottom:14px}
+#list{width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#list span{padding:6px 12px;border-radius:99px;font-weight:600}
+#list .g{background:var(--mint);color:#08352a}
+#list .p{background:#ffffff22;text-decoration:line-through;opacity:.8}
+.acts{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+.big{background:var(--gold);color:#2a1650;font-weight:800;font-size:20px;border-radius:99px;padding:12px 26px;min-height:52px;box-shadow:0 4px 0 #b5418a}
+.ghost{background:#ffffff1f;font-weight:800;border-radius:99px;padding:12px 22px;min-height:52px}
+.best{margin-top:8px;font-size:15px;opacity:.8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <div class="hero">
+    <svg viewBox="0 0 120 100" aria-hidden="true">
+      <circle cx="22" cy="18" r="3" fill="#ffcf4a"/><circle cx="100" cy="12" r="2" fill="#ff6fa8"/><circle cx="88" cy="30" r="2.5" fill="#3ee0a8"/>
+      <path d="M30 96V52h8v-8l5-12 5 12v8h6V36l6-18 6 18v16h6v-8l5-12 5 12v8h8v44z" fill="#ffe7f2"/>
+      <path d="M43 32l5-12 5 12zM60 18l6-18 6 18zM77 32l5-12 5 12z" fill="#ff6fa8"/>
+      <path d="M54 96V80a6 6 0 0 1 12 0v16z" fill="#2d1f6b"/>
+      <circle cx="60" cy="58" r="4" fill="#ffcf4a"/>
+    </svg>
+    <div><h1>Forehead!</h1><p>Phone on your head. Friends give clues. Guess fast.</p></div>
+  </div>
+  <div class="bar">
+    <div class="seg" id="modeSeg"><button data-m="words" class="on">Words</button><button data-m="pics">Pictures</button></div>
+    <div class="seg" id="timeSeg"><button data-t="60" class="on">60s</button><button data-t="90">90s</button><button data-t="120">2 min</button></div>
+  </div>
+  <div class="decks" id="decks"></div>
+  <div class="tip"><b>How to play:</b> pick a deck, turn your phone sideways and hold it on your forehead, screen facing your friends. <b>Tilt down</b> (or tap the right side) when you get it. <b>Tilt up</b> (or tap the left side) to pass. <span id="tiltNote"></span></div>
+</section>
+
+<section id="play" class="screen idle">
+  <button id="quit">✕ Stop</button>
+  <div id="timer"></div>
+  <div id="scoreTag"></div>
+  <div id="card"><div id="emoji"></div><div id="word"></div><div id="msg"></div><div id="sub"></div></div>
+  <div class="zones"><button class="z-pass" id="zPass">◀ Pass</button><button class="z-good" id="zGood">Got it ▶</button></div>
+  <div id="rotate">Turn your phone sideways</div>
+</section>
+
+<section id="done" class="screen">
+  <div id="doneDeck" class="of"></div>
+  <h2 id="doneScore"></h2>
+  <div class="of" id="doneOf"></div>
+  <div id="list"></div>
+  <div class="best" id="best"></div>
+  <div class="acts"><button class="big" id="again">Play again</button><button class="ghost" id="back">Pick a deck</button></div>
+</section>
+
+<script>
+{
+// ---------- decks ----------
+// words decks: plain strings. picture decks: "Word|emoji"
+const W = {
+  chars:{name:'Disney Characters',col:'#ff6fa8',pic:'🐭',words:`Mickey Mouse,Minnie Mouse,Donald Duck,Daisy Duck,Goofy,Pluto,Chip and Dale,Cinderella,Snow White,Ariel,Belle,the Beast,Jasmine,Aladdin,the Genie,Mulan,Pocahontas,Rapunzel,Flynn Rider,Moana,Maui,Elsa,Anna,Olaf,Kristoff,Sven,Simba,Timon,Pumbaa,Rafiki,Baloo,Mowgli,Stitch,Lilo,Peter Pan,Tinker Bell,Captain Hook,Winnie the Pooh,Tigger,Eeyore,Piglet,Dumbo,Bambi,Thumper,Pinocchio,Jiminy Cricket,Mirabel,Bruno,Tiana,Merida,Hercules,Mushu,Abu,Sebastian,Flounder,Pascal,Heihei,Pua,Raya,Asha,Bolt,Robin Hood,Alice,Mad Hatter,Cheshire Cat,Mary Poppins,Oswald,Kuzco,Lady and the Tramp`},
+  pixar:{name:'Pixar',col:'#3ec8ff',pic:'🚀',words:`Woody,Buzz Lightyear,Jessie,Bullseye,Rex,Hamm,Mr. Potato Head,Slinky Dog,Forky,Lightning McQueen,Mater,Sally,Nemo,Dory,Marlin,Crush,Mike Wazowski,Sulley,Boo,Wall-E,EVE,Remy,Carl,Russell,Dug,Mr. Incredible,Elastigirl,Dash,Violet,Jack-Jack,Frozone,Edna Mode,Joy,Sadness,Anger,Fear,Disgust,Anxiety,Bing Bong,Miguel,Héctor,Merida,Luca,Mei the Red Panda,Joe Gardner,Ian and Barley,Ember,Wade,Flik,the Aliens (Ooooh),Lotso,Hank the Octopus,Bo Peep,Duke Caboom,Russell's Badges`},
+  rides:{name:'Rides & Park',col:'#ffcf4a',pic:'🎢',words:`Space Mountain,Haunted Mansion,Pirates of the Caribbean,It's a Small World,Splash Mountain,Big Thunder Mountain,Peter Pan's Flight,Dumbo the Flying Elephant,Mad Tea Party,Jungle Cruise,Seven Dwarfs Mine Train,Tower of Terror,Rock 'n' Roller Coaster,Slinky Dog Dash,Toy Story Mania,Rise of the Resistance,Millennium Falcon,Test Track,Soarin',Frozen Ever After,Guardians of the Galaxy,Expedition Everest,Kilimanjaro Safaris,Avatar Flight of Passage,Tron,Tiana's Bayou Adventure,Remy's Ratatouille Adventure,Haunted Mansion Ghosts,Monorail,Fireworks,Parade,Cinderella Castle,Spaceship Earth,Tree of Life,Dole Whip,Mickey Pretzel,Churro,Turkey Leg,Mickey Ears,Magic Band,Fast Pass,Waiting in Line,Photo Pass,Character Meet,Gift Shop,Stroller Parking,Rain Poncho,Main Street,Bibbidi Bobbidi Boutique,Carousel,Splash Zone,Lost Kid`},
+  songs:{name:'Disney Songs',col:'#b57bff',pic:'🎵',words:`Let It Go,Into the Unknown,Do You Want to Build a Snowman,How Far I'll Go,You're Welcome,Under the Sea,Part of Your World,Hakuna Matata,Circle of Life,Can You Feel the Love Tonight,A Whole New World,Friend Like Me,Be Our Guest,Beauty and the Beast,We Don't Talk About Bruno,Surface Pressure,Remember Me,You've Got a Friend in Me,I Just Can't Wait to Be King,Bare Necessities,I See the Light,When Will My Life Begin,Bibbidi-Bobbidi-Boo,Bippity Boppity,Zip-a-Dee-Doo-Dah,Supercalifragilisticexpialidocious,Chim Chim Cher-ee,A Spoonful of Sugar,Go the Distance,Reflection,I'll Make a Man Out of You,Colors of the Wind,Kiss the Girl,Almost There,When You Wish Upon a Star,Heigh-Ho,Whistle While You Work,It's a Small World,Hi-Diddle-Dee-Dee,Yo Ho (A Pirate's Life for Me),Grim Grinning Ghosts,Try Everything,This Wish,Show Yourself`},
+  villains:{name:'Villains',col:'#4bd66a',pic:'🦹',words:`Ursula,Scar,Jafar,Maleficent,Cruella de Vil,Captain Hook,Hades,Gaston,the Evil Queen,Lady Tremaine,Mother Gothel,Dr. Facilier,Shere Khan,Kaa,Yzma,Kronk,Randall,Syndrome,Lotso,Sid,Hans,Ratcliffe,Shan Yu,Frollo,Oogie Boogie,Chernabog,Stromboli,Medusa,Prince John,Sir Hiss,the Queen of Hearts,Pete,Hopper,Chick Hicks,Darth Vader,Kylo Ren,Thanos,Loki,Te Kā,King Magnifico,the Headless Horseman,Madame Mim,Pain and Panic`},
+  galaxy:{name:'Star Wars & Marvel',col:'#ff7a4a',pic:'🦸',words:`Darth Vader,Luke Skywalker,Princess Leia,Han Solo,Chewbacca,Yoda,Grogu,the Mandalorian,R2-D2,C-3PO,BB-8,Stormtrooper,Rey,Obi-Wan Kenobi,Ewok,Lightsaber,Millennium Falcon,Jabba the Hutt,Iron Man,Captain America,Thor,Hulk,Spider-Man,Black Panther,Black Widow,Groot,Rocket Raccoon,Star-Lord,Ant-Man,Doctor Strange,Captain Marvel,Thanos,Loki,Hawkeye,Shield,Infinity Stones,Wakanda Forever,I Am Groot,Use the Force,Web Shooters`},
+  act:{name:'Act It Out',col:'#ff9442',pic:'🎭',words:`Flying like Dumbo,Swimming like a mermaid,Spinning in a teacup,Riding a roller coaster,Waiting in a long line,Eating a turkey leg,Hugging a character,Getting splashed,Building a snowman,Roaring like Simba,Sword fighting a pirate,Sneaking past a ghost,Waving on a parade float,Taking a selfie with the castle,Dancing like Goofy,Tinker Bell sprinkling pixie dust,Using the Force,Rubbing a magic lamp,Kissing a frog,Losing a glass slipper,Sleeping Beauty snoring,Opening a gift shop bag,Dropping your ice cream,Running to the next ride,Squeezing into a ride seat,Watching fireworks,Mickey's laugh,Donald Duck talking,Stitch causing trouble,Hulk smash`},
+  xmas:{name:'Christmas',col:'#ff4f6a',pic:'🎄',words:`Santa Claus,Rudolph,Frosty the Snowman,the Grinch,Christmas tree,Candy cane,Gingerbread house,Elf on the Shelf,Stocking,Mistletoe,Sleigh bells,Hot cocoa,Ugly sweater,Wrapping paper,Christmas lights,Snowball fight,Baby Jesus,Mary and Joseph,The three wise men,Shepherds,Star of Bethlehem,Manger,Angel choir,Silent Night,Jingle Bells,Nutcracker,Polar Express,Home Alone,Christmas carols,Reindeer games,North Pole,Advent calendar,Fruitcake,Eggnog,Candle service,Sledding,Mittens,Christmas morning,Cookies for Santa,Snow angel`},
+  bible:{name:'Bible Stories',col:'#e0b86a',pic:'📖',words:`Noah's Ark,David and Goliath,Jonah and the Whale,Daniel in the Lions' Den,Moses,Parting the Red Sea,Adam and Eve,Garden of Eden,Tower of Babel,Abraham,Joseph's Coat,Samson,Esther,Ruth,Elijah,Burning Bush,Ten Commandments,Walls of Jericho,Zacchaeus,The Good Samaritan,The Prodigal Son,Feeding the 5,000,Walking on Water,Lost Sheep,Peter,Paul,Mary,Lazarus,The Last Supper,Easter,Fishers of Men,Loaves and Fishes,Calming the Storm,Solomon,Gideon,Shadrach Meshach and Abednego,Jacob's Ladder,The Lord's Prayer,Wise and Foolish Builders,John the Baptist`},
+  movies:{name:'Movies',col:'#62d2c4',pic:'🎬',words:`Frozen,The Lion King,Toy Story,Finding Nemo,Moana,Encanto,Cars,Up,Inside Out,Coco,Aladdin,The Little Mermaid,Beauty and the Beast,Tangled,Zootopia,Monsters Inc,The Incredibles,Ratatouille,Wall-E,Lilo and Stitch,Big Hero 6,Wreck-It Ralph,Mulan,Peter Pan,Cinderella,101 Dalmatians,Jungle Book,Bambi,Dumbo,Hercules,Brave,Elemental,Wish,Luca,Soul,Onward,Turning Red,Bolt,Pinocchio,Mary Poppins,Home Alone,The Polar Express,Elf,Shrek,Kung Fu Panda,Despicable Me,Paddington,The Wizard of Oz,Jurassic Park,The Princess Bride`},
+  animals:{name:'Animals',col:'#8bd34a',pic:'🐘',words:`Elephant,Giraffe,Penguin,Kangaroo,Monkey,Lion,Tiger,Bear,Snake,Alligator,Flamingo,Octopus,Shark,Dolphin,Whale,Chicken,Cow,Pig,Horse,Goat,Sheep,Frog,Owl,Eagle,Peacock,Turtle,Rabbit,Squirrel,Raccoon,Skunk,Llama,Camel,Zebra,Hippo,Rhino,Gorilla,Sloth,Koala,Panda,Bat,Butterfly,Bee,Crab,Seal,Parrot,T-Rex,Unicorn,Dragon`},
+};
+const P = {
+  pdisney:{name:'Disney Pictures',col:'#ff6fa8',pic:'🏰',words:`Mouse|🐭,Princess|👸,Castle|🏰,Fireworks|🎆,Balloon|🎈,Lion|🦁,Flying elephant|🐘,Clownfish|🐠,Snowman|⛄,Pirate|🏴‍☠️,Ghost|👻,Rocket|🚀,Dinosaur|🦖,Monkey|🐵,Bear|🐻,Duck|🦆,Dog|🐶,Mermaid|🧜‍♀️,Fairy|🧚,Crown|👑,Poison apple|🍎,Rose|🌹,Glass slipper|👠,Pumpkin carriage|🎃,Spinning teacup|☕,Train|🚂,Boat|🚢,Race car|🏎️,Robot|🤖,Alien|👽,Ice cream|🍦,Popcorn|🍿,Tiger|🐯,Turtle|🐢,Dragon|🐉,Fox|🦊,Bunny|🐰,Pig|🐷,Frog prince|🐸,Wizard|🧙,Roller coaster|🎢,Carousel|🎠,Ferris wheel|🎡,Parrot|🦜,Pineapple|🍍,Unicorn|🦄,Wishing star|⭐,Seashell|🐚,Crab|🦀,Octopus|🐙,Genie|🧞,Magic wand|🪄,Map|🗺️,Mountain|⛰️,Superhero|🦸`},
+  panimals:{name:'Animal Pictures',col:'#8bd34a',pic:'🦒',words:`Elephant|🐘,Giraffe|🦒,Penguin|🐧,Kangaroo|🦘,Monkey|🐒,Lion|🦁,Tiger|🐅,Bear|🐻,Snake|🐍,Alligator|🐊,Flamingo|🦩,Octopus|🐙,Shark|🦈,Dolphin|🐬,Whale|🐳,Chicken|🐔,Cow|🐄,Pig|🐖,Horse|🐎,Goat|🐐,Sheep|🐑,Frog|🐸,Owl|🦉,Eagle|🦅,Peacock|🦚,Turtle|🐢,Rabbit|🐇,Squirrel|🐿️,Raccoon|🦝,Skunk|🦨,Llama|🦙,Camel|🐫,Zebra|🦓,Hippo|🦛,Rhino|🦏,Gorilla|🦍,Sloth|🦥,Koala|🐨,Panda|🐼,Bat|🦇,Butterfly|🦋,Bee|🐝,Crab|🦀,Seal|🦭,Parrot|🦜,Dinosaur|🦕,Cat|🐈,Dog|🐕,Mouse|🐁,Duck|🦆,Snail|🐌,Ladybug|🐞,Spider|🕷️,Bison|🦬,Beaver|🦫`},
+  pfood:{name:'Food Pictures',col:'#ff9442',pic:'🍕',words:`Pizza|🍕,Hamburger|🍔,Hot dog|🌭,Taco|🌮,French fries|🍟,Spaghetti|🍝,Popcorn|🍿,Ice cream|🍦,Donut|🍩,Cookie|🍪,Cake|🎂,Cupcake|🧁,Candy|🍬,Lollipop|🍭,Chocolate|🍫,Pancakes|🥞,Waffle|🧇,Egg|🥚,Bacon|🥓,Cheese|🧀,Bread|🍞,Pretzel|🥨,Apple|🍎,Banana|🍌,Grapes|🍇,Strawberry|🍓,Watermelon|🍉,Pineapple|🍍,Cherries|🍒,Lemon|🍋,Carrot|🥕,Corn|🌽,Broccoli|🥦,Peach|🍑,Coconut|🥥,Milk|🥛,Juice box|🧃,Sandwich|🥪,Pie|🥧,Sushi|🍣,Chicken leg|🍗,Salad|🥗,Avocado|🥑,Peanuts|🥜`},
+  pxmas:{name:'Christmas Pictures',col:'#ff4f6a',pic:'🎅',words:`Christmas tree|🎄,Santa|🎅,Present|🎁,Snowflake|❄️,Reindeer|🦌,Cookie|🍪,Candy|🍬,Bell|🔔,Star|⭐,Mittens|🧤,Scarf|🧣,Angel|👼,Baby Jesus|👶,Sheep|🐑,Camel|🐫,Donkey|🫏,Candle|🕯️,Stocking|🧦,Hot cocoa|☕,Snowman|⛄,Sled|🛷,Ribbon|🎀,Elf|🧝,Mrs. Claus|🤶,Ornament|🔴,Penguin|🐧,Polar bear|🐻‍❄️,Gingerbread house|🏠,Fireplace|🔥,Church|⛪,Music|🎵,Party|🎉,Ice skating|⛸️,Skiing|⛷️,Train|🚂,Teddy bear|🧸,Drum|🥁,Moon|🌙`},
+  pact:{name:'Act It Out Pictures',col:'#b57bff',pic:'💃',words:`Running|🏃,Swimming|🏊,Dancing|💃,Sleeping|😴,Crying|😢,Laughing|😂,Singing|🎤,Guitar|🎸,Drums|🥁,Soccer|⚽,Basketball|🏀,Baseball|⚾,Riding a bike|🚲,Fishing|🎣,Brushing teeth|🪥,Talking on the phone|📱,Umbrella|☂️,Airplane|✈️,Helicopter|🚁,Fire truck|🚒,Police car|🚓,Bus|🚌,Rainbow|🌈,Sun|☀️,Volcano|🌋,Tornado|🌪️,Sneezing|🤧,Angry|😠,Scared|😱,Silly face|🤪,Kissing|😘,Clapping|👏,Waving|👋,Thumbs up|👍,Flexing muscles|💪,Surfing|🏄,Karate|🥋,Bowling|🎳,Painting|🎨,Reading|📖,Cooking|🍳,Hammer|🔨,Camera|📷,Ghost|👻,Robot|🤖,Zombie|🧟,Vampire|🧛`},
+};
+const MODE_DECKS = {words:W, pics:P};
+
+// ---------- state ----------
+const $ = id => document.getElementById(id);
+const store = {get(k,d){try{const v=localStorage.getItem('fh:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fh:'+k,JSON.stringify(v))}catch(e){}}};
+let mode = store.get('mode','words'), secs = store.get('secs',60);
+let deckId = null, cards = [], idx = 0, results = [], tLeft = 0, tick = null, phase = 'idle', lockUntil = 0;
+
+function setSeg(seg, attr, val){ seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset[attr]==String(val))); }
+function renderDecks(){
+  const D = MODE_DECKS[mode];
+  $('decks').innerHTML = Object.entries(D).map(([id,d])=>{
+    const n = d.words.split(',').length;
+    return `<button class="deck" data-d="${id}" style="background:${d.col};color:#1d1238"><span class="pic">${d.pic}</span><span><b>${d.name}</b><br><small>${n} cards</small></span></button>`;
+  }).join('');
+  setSeg($('modeSeg'),'m',mode); setSeg($('timeSeg'),'t',secs);
+}
+$('modeSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; store.set('mode',mode); renderDecks(); };
+$('timeSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; secs=+b.dataset.t; store.set('secs',secs); setSeg($('timeSeg'),'t',secs); };
+$('decks').onclick = e => { const b=e.target.closest('.deck'); if(b) begin(b.dataset.d); };
+
+// shuffle, preferring cards not seen recently in this deck
+function deal(id){
+  const d = MODE_DECKS[mode][id];
+  const all = d.words.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const [w,e]=s.split('|');return {w,e:e||''}});
+  const seen = new Set(store.get('seen:'+id,[]));
+  const sh = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+  let fresh = sh(all.filter(c=>!seen.has(c.w))), old = sh(all.filter(c=>seen.has(c.w)));
+  if(fresh.length < 12){ store.set('seen:'+id,[]); fresh = sh(all); old = []; }
+  return fresh.concat(old);
+}
+function markSeen(){ const k='seen:'+deckId; const s=new Set(store.get(k,[])); results.forEach(r=>s.add(r.w)); store.set(k,[...s]); }
+
+// ---------- sound / buzz ----------
+let ac=null;
+function beep(f,d=.12,type='sine',v=.25){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.value=f; g.gain.setValueAtTime(v,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+d);}catch(e){} }
+const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p) }catch(e){} };
+function sGood(){ beep(660,.1,'triangle'); setTimeout(()=>beep(990,.16,'triangle'),90); buzz(60); }
+function sPass(){ beep(220,.2,'sawtooth',.15); buzz([30,40,30]); }
+
+// ---------- wake lock / fullscreen ----------
+let wl=null;
+async function keepAwake(){ try{ wl = await navigator.wakeLock?.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && phase!=='idle') keepAwake(); });
+
+// ---------- tilt ----------
+let holdSince=0, readyAt=0, tiltOK=false, tiltArmed=false, tiltPending=null, tiltSince=0;
+async function askTilt(){
+  if(!askTilt.bound){ askTilt.bound=true; addEventListener('deviceorientation', onTilt); }
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function') await DeviceOrientationEvent.requestPermission();
+  }catch(e){}
+}
+function onTilt(e){
+  if(e.beta==null || e.gamma==null) return;
+  tiltOK = true;
+  const g = Math.abs(e.gamma), b = Math.abs(e.beta);
+  // phone sideways on forehead: |gamma| ~ 90. Leaning away from upright drops |gamma|.
+  if(g > 68){ tiltArmed = true; tiltPending=null;
+    if(phase==='ready'){ const now=performance.now(); if(!holdSince) holdSince=now; if(now-holdSince>1200 && now-readyAt>1500) startCountdown(); }
+    return; }
+  holdSince=0;
+  if(!tiltArmed || phase!=='card' || performance.now()<lockUntil) return;
+  if(g < 45){
+    const dir = b > 90 ? 'good' : 'pass';   // screen toward floor = got it, toward sky = pass
+    if(tiltPending!==dir){ tiltPending=dir; tiltSince=performance.now(); return; }
+    if(performance.now()-tiltSince > 90){ tiltArmed=false; tiltPending=null; answer(dir); }
+  }
+}
+
+// ---------- game flow ----------
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
+function setCard(w,e,msg,sub){ $('word').textContent=w||''; $('emoji').textContent=e||''; $('msg').textContent=msg||''; $('sub').textContent=sub||''; }
+
+async function begin(id){
+  deckId=id; cards=deal(id); idx=0; results=[];
+  askTilt();                       // must run inside the tap
+  try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){}
+  try{ await document.documentElement.requestFullscreen?.(); }catch(e){}
+  try{ await screen.orientation?.lock?.('landscape'); }catch(e){}
+  keepAwake();
+  show('play'); const pl=$('play'); pl.className='screen on idle ready'; pl.classList.toggle('pics', mode==='pics');
+  $('timer').textContent=''; $('scoreTag').textContent='';
+  setCard('', '', 'Put it on your forehead', tiltOK? 'Hold it still to start, or tap anywhere' : 'Tap anywhere to start');
+  phase='ready'; readyAt=performance.now(); holdSince=0;
+}
+$('play').addEventListener('click', e=>{ if(phase==='ready' && e.target.id!=='quit') startCountdown(); });
+
+function startCountdown(){
+  if(phase!=='ready') return; phase='count';
+  const pl=$('play'); pl.classList.remove('ready');
+  let n=3; const step=()=>{
+    if(phase!=='count') return;
+    if(n>0){ setCard('','', String(n), 'Get ready'); beep(440,.12); n--; setTimeout(step,800); }
+    else { beep(880,.25); startRound(); }
+  }; step();
+}
+function startRound(){
+  phase='card'; tLeft=secs; $('play').classList.remove('idle'); lockUntil=performance.now()+400;
+  next(); paintTime();
+  clearInterval(tick); tick=setInterval(()=>{ tLeft--; paintTime(); if(tLeft<=5 && tLeft>0) beep(1200,.06,'square',.12); if(tLeft<=0) endRound(); },1000);
+}
+function paintTime(){ const t=$('timer'); t.textContent = tLeft>=60 ? `${tLeft/60|0}:${String(tLeft%60).padStart(2,'0')}` : tLeft; t.classList.toggle('hurry', tLeft<=10); $('scoreTag').textContent = '★ ' + results.filter(r=>r.ok).length; }
+function next(){
+  if(idx>=cards.length){ cards=cards.concat(deal(deckId)); }
+  const c=cards[idx]; setCard(c.w, c.e, '', '');
+}
+function answer(dir){
+  if(phase!=='card' || performance.now()<lockUntil) return;
+  const c=cards[idx]; results.push({w:c.w,e:c.e,ok:dir==='good'}); idx++;
+  dir==='good'?sGood():sPass();
+  const pl=$('play'); pl.classList.add(dir); phase='flash';
+  setCard('', '', dir==='good'?'Correct!':'Pass', '');
+  paintTime();
+  setTimeout(()=>{ pl.classList.remove('good','pass'); if(phase==='flash'){ phase='card'; lockUntil=performance.now()+250; next(); } }, 650);
+}
+$('zGood').onclick = e=>{ e.stopPropagation(); answer('good'); };
+$('zPass').onclick = e=>{ e.stopPropagation(); answer('pass'); };
+addEventListener('keydown', e=>{ if(e.key==='ArrowRight'||e.key===' ') answer('good'); if(e.key==='ArrowLeft') answer('pass'); });
+
+function endRound(){
+  clearInterval(tick); phase='idle'; markSeen();
+  beep(523,.15,'triangle'); setTimeout(()=>beep(392,.15,'triangle'),160); setTimeout(()=>beep(262,.35,'triangle'),320); buzz(300);
+  $('play').className='screen on idle'; setCard('', '', "Time's up!", 'Take the phone down');
+  setTimeout(showResults, 1300);
+}
+function showResults(){
+  try{ document.fullscreenElement && document.exitFullscreen(); }catch(e){}
+  try{ screen.orientation?.unlock?.(); }catch(e){}
+  try{ wl?.release(); }catch(e){}
+  const ok=results.filter(r=>r.ok).length, d=MODE_DECKS[mode][deckId];
+  $('doneDeck').textContent=d.name; $('doneScore').textContent = ok + (ok===1?' point':' points');
+  $('doneOf').textContent = `${results.length} cards, ${results.length-ok} passed`;
+  $('list').innerHTML = results.map(r=>`<span class="${r.ok?'g':'p'}">${r.e?r.e+' ':''}${r.w.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}</span>`).join('') || '<span class="p">No cards</span>';
+  const bk='best:'+deckId+':'+secs, best=store.get(bk,0);
+  if(ok>best){ store.set(bk,ok); $('best').textContent = best? `New best for this deck! (was ${best})` : 'First score on this deck. Beat it!'; }
+  else $('best').textContent = `Best on this deck at ${secs}s: ${best}`;
+  show('done');
+}
+$('quit').onclick = e=>{ e.stopPropagation(); if(phase==='card'||phase==='flash'){ endRound(); } else { clearInterval(tick); phase='idle'; try{document.fullscreenElement&&document.exitFullscreen()}catch(_){} show('home'); } };
+$('again').onclick = ()=> begin(deckId);
+$('back').onclick = ()=> show('home');
+
+$('tiltNote').textContent = 'If tilting does nothing on your phone, tapping always works.';
+renderDecks();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Wandering World</title>
+<meta name="claude:search" content="A small, painterly side-scrolling adventure prototype: a red-bearded wanderer and his sandy mountain mutt walk through a sunset mountain valley. Hold to walk, tap the dog, light a campfire, and help the dog solve a little isometric puzzle inside an old stone tower to reveal a hidden overlook. Includes a travel journal and a studio panel for lighting, camera and character experiments.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a2238">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="grade"></div>
+  <div id="grain"></div>
+  <div id="vignette"></div>
+  <div id="iris"></div>
+
+  <div id="hud">
+    <button class="round" id="btnJournal" aria-label="Open journal">
+      <svg viewBox="0 0 32 32"><path d="M7 6.5c3-1.4 6.2-1.2 9 .8 2.8-2 6-2.2 9-.8v19c-3-1.2-6.2-1-9 1-2.8-2-6-2.2-9-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 7.3v19" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="dot" id="journalDot"></span>
+    </button>
+    <button class="round" id="btnStudio" aria-label="Open studio">
+      <svg viewBox="0 0 32 32"><path d="M22.5 5.5l4 4-11 11-4.5.6.6-4.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.6 21.4c-1.8.2-3 1.4-3.3 3.1-.2 1-.9 1.6-1.8 1.8 3.4 1.3 7.4.3 7.6-3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div id="title-card"><div class="t"></div><div class="s"></div></div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+
+  <!-- Opening screen -->
+  <div id="intro" class="overlay show">
+    <div class="intro-inner">
+      <div class="kicker">Chapter one · Larkspur Valley</div>
+      <h1>The Wandering World</h1>
+      <p class="lede">A wanderer, his dog, and a valley worth getting lost in.</p>
+      <button id="btnBegin" class="pill">Begin wandering</button>
+      <ul class="howto">
+        <li><b>Hold</b> left or right of him to walk. Hold farther away to run.</li>
+        <li><b>Tap Scout</b> to call him or give him a scratch.</li>
+        <li><b>Tap glowing things.</b> Swipe up to hop.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Portrait nudge -->
+  <div id="rotate" class="overlay">
+    <div class="rot-inner">
+      <svg viewBox="0 0 120 120" class="phone"><rect x="38" y="18" width="44" height="84" rx="9" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="92" r="3" fill="currentColor"/></svg>
+      <p>Turn your phone sideways to wander.</p>
+      <button class="pill ghost" id="btnPortrait">Stay in portrait</button>
+    </div>
+  </div>
+
+  <!-- Journal -->
+  <div id="journal" class="overlay">
+    <div class="book">
+      <button class="close" data-close="journal" aria-label="Close journal">×</button>
+      <div class="book-head">
+        <h2>Trail journal</h2>
+        <div class="count" id="journalCount"></div>
+      </div>
+      <div class="pages" id="journalPages"></div>
+    </div>
+  </div>
+
+  <!-- Studio -->
+  <div id="studio" class="overlay">
+    <div class="panel">
+      <button class="close" data-close="studio" aria-label="Close studio">×</button>
+      <h2>Studio</h2>
+      <p class="sub">Try the look. Changes apply right away.</p>
+      <div class="row"><label>Light</label><div class="seg" id="optMood"></div></div>
+      <div class="row"><label>Camera</label><div class="seg" id="optZoom"></div></div>
+      <div class="row"><label>Proportions</label><div class="seg" id="optProps"></div></div>
+      <div class="row"><label>Jacket</label><div class="seg" id="optOutfit"></div></div>
+      <div class="row"><label>Animation</label><div class="seg" id="optAnim"></div></div>
+      <div class="row"><label>Sound</label><div class="seg" id="optSound"></div></div>
+      <div class="row btns">
+        <button class="pill" id="btnSheet">Character sheet</button>
+        <button class="pill ghost" id="btnReset">Start over</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character sheet -->
+  <div id="sheet" class="overlay">
+    <div class="sheet-wrap">
+      <button class="close" data-close="sheet" aria-label="Close character sheet">×</button>
+      <canvas id="sheetCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/palettes.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/wanderer.js"></script>
+<script src="js/dog.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ambient.js"></script>
+<script src="js/companion.js"></script>
+<script src="js/tower.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
