@@ -48,6 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .icard .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .icard .acts .btn{flex:1;font-size:18px}
 .soon{display:inline-block;background:var(--gold);color:var(--plum);font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;margin-top:8px}
+.h17{display:flex;gap:8px;margin-top:10px}.h17 input{flex:1;font:700 18px Nunito;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}.h17err{color:#c43d2f;font-weight:800;min-height:1.2em;margin:6px 0 0}
 .tops{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .tops li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 12px}
 .tops b{display:block;font-size:15px}
@@ -171,6 +172,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 calc(30px + env(safe-area-ins
 {
 const BPART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="bpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c6f0"/><stop offset=".6" stop-color="#ffd9b0"/><stop offset="1" stop-color="#ffb38f"/></linearGradient></defs><rect width="320" height="200" fill="url(#bpsky)"/><circle cx="262" cy="150" r="20" fill="#fff3c4"/>${[[70,96,'#4fa8ec'],[130,64,'#ff7eb0'],[190,104,'#ffcf3f'],[244,58,'#5fcf8f'],[104,150,'#9d7ff0']].map(([x,y,c])=>`<path d="M${x} ${y+34}q8 16 -4 30t2 30" stroke="#5a4670" stroke-width="2" fill="none" opacity=".5"/><polygon points="${x-5},${y+36} ${x+5},${y+36} ${x},${y+30}" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="28" ry="33" fill="${c}"/><ellipse cx="${x-10}" cy="${y-13}" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-28 ${x-10} ${y-13})"/>`).join('')}<g fill="#fff" stroke="#2a1636" stroke-width="3"><path d="M206 40l6 10 11-4-5 11 10 6-12 2 1 12-9-8-8 9-1-12-12-2 10-6-5-11 11 4z" fill="#ffe36b"/></g></svg>`;
 const ARART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="arsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6e8"/><stop offset=".55" stop-color="#f7b9a6"/><stop offset="1" stop-color="#ffd7a3"/></linearGradient></defs><rect width="320" height="200" fill="url(#arsky)"/><circle cx="262" cy="104" r="30" fill="#ffecbe" opacity=".6"/><circle cx="262" cy="104" r="16" fill="#fff0b8"/><path d="M100 150h120l-10 14q-50 40-100 0z" fill="#d9a57f"/><rect x="96" y="140" width="128" height="16" rx="8" fill="#a9dc8f"/><rect x="104" y="122" width="28" height="18" rx="4" fill="#f2cf6b"/><path d="M146 92l-14 50M174 92l14 50M160 96v46" stroke="#9b6a4f" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="76" r="42" fill="#e8d2b0"/>${['#fff6e6','#4a3a63','#7cc4f0','#f2766b','#ffd34d'].map((c,i)=>`<circle cx="160" cy="76" r="${40-i*8}" fill="${c}"/>`).join('')}<path d="M163 72l-14 8" stroke="#7a5040" stroke-width="4" stroke-linecap="round"/><path d="M149 80l-8 0 3 6z" fill="#ff8fa0"/><path d="M214 140v-40" stroke="#8a5a44" stroke-width="3"/><path d="M214 100q14 4 24 10-12 2-24 6z" fill="#e8584a"/><path d="M0 178q40-12 80 0t80 0 80 0 80 0v22H0z" fill="#fff1e6"/></svg>`;
+const GNART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#a8e6a1"/><rect y="40" width="320" height="36" fill="#e9cfa4"/><rect y="76" width="320" height="40" fill="#7fd0f0"/><rect y="116" width="320" height="36" fill="#9adb94"/><rect x="40" y="88" width="90" height="20" rx="10" fill="#a8714c"/><rect x="200" y="90" width="70" height="18" rx="9" fill="#a8714c"/><ellipse cx="160" cy="98" rx="16" ry="11" fill="#5cbf7c"/><g transform="translate(250 66)"><ellipse rx="22" ry="14" cy="-10" fill="#8a6146"/><ellipse cx="20" cy="-8" rx="7" ry="5" fill="#f0d2b0"/><circle cx="25" cy="-9" r="2" fill="#2a1a2e"/></g><g transform="translate(70 150)"><ellipse rx="22" ry="5" fill="rgba(0,0,0,.15)"/><path d="M-14-6q0-22 14-24q14 2 14 24z" fill="#5b8fd9"/><circle cy="-34" r="10" fill="#ffd9c2"/><path d="M-11-34q0 20 11 20q11 0 11-20q-11 6-22 0z" fill="#fff"/><circle cy="-33" r="4" fill="#f2948a"/><path d="M-12-40q4-26 22-34q-6 16 2 34z" fill="#e8584a"/><rect x="-13" y="-43" width="26" height="5" rx="2.5" fill="#ffd36b"/></g><g transform="translate(260 140)"><rect x="-6" y="-22" width="12" height="22" rx="4" fill="#fff3e2"/><path d="M-26-22a26 18 0 0 1 52 0z" fill="#ff6f9f"/><circle cx="-9" cy="-30" r="4" fill="#fff"/><circle cx="8" cy="-32" r="5" fill="#fff"/></g><g transform="translate(160 176)"><ellipse rx="40" ry="18" cy="-14" fill="#9b6a48"/><circle cx="34" cy="-18" r="15" fill="#9b6a48"/><text x="50" y="-36" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff">z z</text></g><g transform="translate(130 30)"><ellipse cx="0" cy="-4" rx="7" ry="8" fill="#c98a4a"/><path d="M-8-8a8 4 0 0 1 16 0z" fill="#8a5a3c"/></g></svg>`;
 const SKART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><defs><linearGradient id="sksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f8f"/><stop offset="1" stop-color="#ffdca8"/></linearGradient></defs><rect width="320" height="200" fill="url(#sksky)"/><circle cx="160" cy="62" r="40" fill="#fff0c0" opacity=".5"/><circle cx="160" cy="62" r="24" fill="#fff3c4"/><rect y="62" width="320" height="138" fill="#ffd8c4"/><polygon points="150,64 170,64 316,150 4,150" fill="#fff4e4"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${152+i*2}" y1="64" x2="${8+i*38}" y2="150" stroke="#c9a0b0" stroke-width="1" opacity=".6"/>`).join('')}${[[166,82,5,'#ff7a59'],[140,100,8,'#ff7a59'],[196,112,8,'#8b6cf0'],[96,132,12,'#ff7a59']].map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r*1.6}" fill="${c}" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.3}" fill="#fff" opacity=".85"/>`).join('')}<rect x="0" y="150" width="320" height="50" fill="#3b2750"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${4+i*39.5}" y="153" width="36" height="44" rx="5" fill="#fff8ec"/>`).join('')}${[1,2,4,5,6].map(i=>`<rect x="${i*39.5-8}" y="153" width="22" height="26" rx="4" fill="#4a3560"/>`).join('')}<rect x="83" y="153" width="36" height="44" rx="5" fill="#ffb59f"/></svg>`;
 const DKART=`<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#ffd2c0"/><polygon points="170,140 226,50 250,50 310,140" fill="#c98aa6"/><polygon points="226,50 250,50 246,62 238,56 230,64" fill="#ff8a5c"/><rect y="138" width="320" height="62" fill="#b9e8a0"/><g transform="translate(92 160)"><rect x="-30" y="-6" width="60" height="10" rx="5" fill="#8b5a44" transform="rotate(18)"/><rect x="-30" y="-6" width="60" height="10" rx="5" fill="#a66a4f" transform="rotate(-18)"/><path d="M-22 -4C-22-30-4-40 0-62C4-40 22-30 22-4Q0 8-22-4z" fill="#ff7a2e"/><path d="M-13 -4C-13-22-2-28 0-42C2-28 13-22 13-4Q0 4-13-4z" fill="#ffae3d"/><path d="M-7 -4C-7-14 0-18 0-26C0-18 7-14 7-4Q0 0-7-4z" fill="#fff1a8"/></g><g transform="translate(212 158) scale(-110 110)"><path d="M-.15 .04Q-.55 .3-.64-.02Q-.5 .18-.1 .2z" fill="#5fd3b4"/><path d="M-.02-.14Q-.12-.59-.44-.64Q-.38-.5-.44-.4Q-.32-.35-.36-.24Q-.17-.22-.08-.08z" fill="#ffb4a2"/><ellipse rx=".3" ry=".24" fill="#5fd3b4"/><ellipse cx=".07" cy=".05" rx=".16" ry=".16" fill="#d9fff1"/><path d="M.12-.38L.06-.55L.21-.4zM.24-.4L.27-.56L.33-.37z" fill="#ffcf40"/><circle cx=".22" cy="-.24" r=".17" fill="#5fd3b4"/><ellipse cx=".38" cy="-.2" rx=".13" ry=".09" fill="#5fd3b4"/><circle cx=".26" cy="-.27" r=".05" fill="#fff"/><circle cx=".275" cy="-.27" r=".032" fill="#2a1636"/></g><circle cx="150" cy="70" r="24" fill="#fff"/><circle cx="168" cy="98" r="6" fill="#fff"/><path d="M142 82C142 70 148 66 150 56C152 66 158 70 158 82Q150 88 142 82z" fill="#3b7bff"/></svg>`;
 const GAMES=[
@@ -197,7 +199,16 @@ const GAMES=[
  {id:'archery',group:'archery',mode:'Ten Arrows',tab:'Archery 10',isl:{kind:'archery',x:262,y:1190,r:48,name:'Bullseye Bluff',title:'Bullseye Bluff'},title:'Bullseye Bluff: Ten Arrows',how:'Hold anywhere to pull back the bow, drag to aim, and let go to shoot. The wind pushes every arrow sideways, so check the flag and aim a little into it. Let the bow draw all the way or the arrow drops short, and do not hold too long or your aim starts to wobble. Ten Arrows: the target moves back every three arrows (18, 30, 45 m), the wind grows, and the 10th arrow is golden at 60 m and counts double. Rings score 1 to 10, so a perfect round is 110.',file:'games/archery.js',art:ARART},
  {id:'archerymove',group:'archery',mode:'Moving Targets',tab:'Moving Targets',title:'Bullseye Bluff: Moving Targets',how:'Hold anywhere to pull back the bow, drag to aim, and let go to shoot. The wind pushes every arrow sideways, so check the flag and aim a little into it. Let the bow draw all the way or the arrow drops short, and do not hold too long or your aim starts to wobble. Moving Targets: 60 seconds, as many arrows as you like. Targets glide past on clouds. Ring points count x2 on the middle row and x3 on the far row.',file:'games/archery.js',art:ARART},
  {id:'archeryballoons',group:'archery',mode:'Balloon Shoot',tab:'Balloon Shoot',title:'Bullseye Bluff: Balloon Shoot',how:'Hold anywhere to pull back the bow, drag to aim, and let go to shoot. The wind pushes every arrow sideways, so check the flag and aim a little into it. Let the bow draw all the way or the arrow drops short, and do not hold too long or your aim starts to wobble. Balloon Shoot: 60 seconds. Balloons float up out of the clouds. Close ones are worth 1, farther ones 2 or 3, and gold balloons are worth 5.',file:'games/archery.js',art:ARART},
+ {id:'gnome',hangar:true,title:'Gnome Crossing',how:'Help a little gnome cross a cozy forest. Tap to hop forward and swipe left, right or down to step aside (arrow keys on a computer). Dodge hedgehogs, deer and a badger with a wheelbarrow, ride logs and lily pads across the brook, and sneak past sleeping bears before they roll over. Pink mushrooms bounce you two rows ahead. Keep moving or the owl scoops you up. Score is rows hopped plus 3 per acorn.',file:'games/gnome.js',art:GNART},
 ];
+/* Hangar 17: a password-locked island where new games are tested before they go public.
+   This lock only keeps casual players out (the site is static). To change the password, put the new
+   word's h17hash() value in H17 (open the browser console on the site and run h17hash('newword')). */
+const H17='se6cm9l1l4';
+function h17hash(w){w=String(w).trim().toLowerCase();let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<w.length;i++){const ch=w.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+let h17=false;try{h17=localStorage.getItem('ha-h17')===H17}catch(e){}
+const seen=g=>!g.hangar||h17;
+const shown=()=>GAMES.filter(seen);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -304,13 +315,13 @@ function renderStatus(){
 }
 function renderCards(){
  const p=me();
- $('#games').innerHTML=GAMES.map(g=>{const top=boardRows(g.id,'all')[0];const mine=p&&p.best&&p.best[g.id];
+ $('#games').innerHTML=shown().map(g=>{const top=boardRows(g.id,'all')[0];const mine=p&&p.best&&p.best[g.id];
   return `<article class="card">${g.art}<div class="body"><h2>${g.title}</h2><p>${g.how}</p>
   <div class="stats"><div>Your best<b>${mine?esc(mine):'–'}</b></div><div>Top score<b>${top?esc(top.s):'–'}</b></div><div>Leader<b>${top?esc(top.name):'Nobody yet'}</b></div></div>
   <button class="btn go" data-play="${g.id}">Play ${g.title}</button></div></article>`}).join('');
 }
 function renderBoard(){
- $('#tabs').innerHTML=GAMES.map(g=>`<button data-tab="${g.id}" aria-pressed="${g.id===tab}">${g.tab||g.title}</button>`).join('');
+ $('#tabs').innerHTML=shown().map(g=>`<button data-tab="${g.id}" aria-pressed="${g.id===tab}">${g.tab||g.title}</button>`).join('');
  const rows=boardRows(tab,period).slice(0,25);
  const ol=$('#rows');
  if(S.mode==='loading'){ol.innerHTML='<li class="empty" style="display:block">Loading scores…</li>';return}
@@ -343,6 +354,7 @@ const subQ={id:null,v:0,t:null,last:0};
 function flushSub(){clearTimeout(subQ.t);subQ.t=null;const id=subQ.id,v=subQ.v;subQ.v=0;if(!id||!v)return;const best=(me()&&me().best&&me().best[id])||0;if(v>best){subQ.last=Date.now();recordScore(id,v)}}
 async function play(id){
  const g=GAMES.find(x=>x.id===id);if(!g)return;
+ if(!seen(g)){if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(view==='sky'){lobby.select('hangar17');showCard('hangar17')}return}
  if(!me()&&S.mode==='shared')return askName(()=>play(id));
  current=g;
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
@@ -382,18 +394,19 @@ addEventListener('hashchange',route);
 /* ---------- floating islands lobby ---------- */
 const EXTRA=[
  {id:'home',kind:'home',x:180,y:330,r:70,name:'High Scores',isle:'Trophy Tower'},
- {id:'next',kind:'new',x:130,y:1340,r:36,name:'Next game',isle:'Mystery island',soon:true,desc:'A new island floats in here each time a new game launches.'}
+ {id:'hangar17',kind:'hangar',x:258,y:1405,r:48,name:'Hangar 17',isle:'Restricted area',locked:!h17},
+ {id:'next',kind:'new',x:120,y:1345,r:36,name:'Next game',isle:'Mystery island',soon:true,desc:'A new island floats in here each time a new game launches.'}
 ];
 const ISLES=[...EXTRA,...GAMES.filter(g=>g.isl).map(g=>({id:g.id,...g.isl,name:g.isl.title||g.title,isle:g.isl.name}))];
-const isleOf=id=>{const g=GAMES.find(x=>x.id===id);return g&&!g.isl&&g.group?(GAMES.find(x=>x.group===g.group&&x.isl)||g).id:id};
+const isleOf=id=>{const g=GAMES.find(x=>x.id===id);if(g&&g.hangar)return 'hangar17';return g&&!g.isl&&g.group?(GAMES.find(x=>x.group===g.group&&x.isl)||g).id:id};
 let view='sky';try{if(localStorage.getItem('ha-view')==='list')view='list'}catch(e){}
 let cardId=null;
 const hint=$('#hint');
 let hinted=false;try{hinted=localStorage.getItem('ha-hinted')==='1'}catch(e){}
 function hideHint(){if(hinted)return;hinted=true;hint.style.opacity=0;try{localStorage.setItem('ha-hinted','1')}catch(e){}}
 if(hinted)hint.style.opacity=0;
-const lobby=window.HA_LOBBY($('#sky'),{islands:ISLES,bridges:[['home','basketball'],['home','space'],['basketball','space','cable'],['home','coffee','stones',[-.9,.12]],['home','bowling'],['coffee','pop30'],['pop30','bowling','stones'],['dragon','summit'],['dragon','pop30','garland',[.82,.06],[-.72,.12]],['lantern','dragon','stones'],['lantern','summit','stones'],['keyseasy','lantern','keys'],['archery','keyseasy','stones'],['next','archery','stones']],
- sub:s=>s.id==='home'?'Trophy Tower':GAMES.some(g=>g.id===s.id)?(S.mine[s.id]?'Your best '+S.mine[s.id]:'Tap to play'):'',
+const lobby=window.HA_LOBBY($('#sky'),{islands:ISLES,bridges:[['home','basketball'],['home','space'],['basketball','space','cable'],['home','coffee','stones',[-.9,.12]],['home','bowling'],['coffee','pop30'],['pop30','bowling','stones'],['dragon','summit'],['dragon','pop30','garland',[.82,.06],[-.72,.12]],['lantern','dragon','stones'],['lantern','summit','stones'],['keyseasy','lantern','keys'],['archery','keyseasy','stones'],['next','archery','stones'],['next','hangar17','stones',null,[-.86,.1]]],
+ sub:s=>s.id==='home'?'Trophy Tower':s.id==='hangar17'?(h17?'Test games':'Locked'):GAMES.some(g=>g.id===s.id)?(S.mine[s.id]?'Your best '+S.mine[s.id]:'Tap to play'):'',
  onPick:s=>{hideHint();showCard(s.id)},onBack:()=>hideCard(),onMove:hideHint});
 function showCard(id){cardId=id;refreshCard();$('#icard').classList.add('show');lobby.labels(false)}
 function hideCard(keepCam){cardId=null;$('#icard').classList.remove('show');lobby.labels(true);if(!keepCam)lobby.clear()}
@@ -407,14 +420,25 @@ window.refreshCard=function(){
   el.innerHTML=head+`<p>${esc(g.how)}</p><div class="stats"><div>Your best<b>${mine?esc(mine):'–'}</b></div><div>Top score<b>${top?esc(top.s):'–'}</b></div><div>Leader<b>${top?esc(top.name):'Nobody yet'}</b></div></div>
   <div class="acts"><button class="btn" data-c="board">Leaderboard</button><button class="btn go" data-c="play">Play</button></div>`}
  else if(s.id==='home'){
-  el.innerHTML=head+`<p>The best score on every game, all time.</p><ul class="tops">${GAMES.map(x=>{const t=boardRows(x.id,'all')[0];return `<li><div><b>${esc(x.title)}</b><span>${t?esc(t.name):'Nobody yet'}</span></div><em>${t?esc(t.s):'–'}</em></li>`}).join('')}</ul>
+  el.innerHTML=head+`<p>The best score on every game, all time.</p><ul class="tops">${shown().map(x=>{const t=boardRows(x.id,'all')[0];return `<li><div><b>${esc(x.title)}</b><span>${t?esc(t.name):'Nobody yet'}</span></div><em>${t?esc(t.s):'–'}</em></li>`}).join('')}</ul>
   <div class="acts"><button class="btn go" data-c="board">All leaderboards</button></div>`}
+ else if(s.id==='hangar17'){
+  if(!h17)el.innerHTML=head+`<p>Authorized gnomes only. New games get tested in here before they go public. Enter the password to open the hangar.</p>
+   <form class="h17" data-f="h17"><input id="h17pw" type="password" autocomplete="off" placeholder="Password" aria-label="Hangar 17 password"><button class="btn go" type="submit">Unlock</button></form><p class="h17err" id="h17err" role="alert"></p>`;
+  else{const list=GAMES.filter(x=>x.hangar);el.innerHTML=head+`<p>Games being tested before they go public. Scores here only show to people who have the password.</p><ul class="tops">${list.map(x=>{const t=boardRows(x.id,'all')[0],m=S.mine[x.id];return `<li><div><b>${esc(x.title)}</b><span>${m?'Your best '+esc(m)+' · ':''}${t?'Top '+esc(t.s)+' '+esc(t.name):'Nobody yet'}</span></div><button class="btn go" style="padding:8px 16px;font-size:16px" data-c="play" data-id="${x.id}">Play</button></li>`}).join('')||'<li><div><b>Empty for now</b><span>The next new game lands here.</span></div></li>'}</ul>
+   <div class="acts"><button class="btn" data-c="lock">Lock hangar</button><button class="btn" data-c="board">Leaderboards</button></div>`}}
  else el.innerHTML=head+`<p>${esc(s.desc)}</p><span class="soon">Coming soon</span>`;
 };
 $('#icard').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,id=cardId;
  if(c==='close')hideCard();
+ else if(c==='lock')setH17(false);
  else if(c==='play'){audio();play(b.dataset.id||id)}
- else if(c==='board'){if(GAMES.some(g=>g.id===id))tab=id;setView('list');render();$('#board').scrollIntoView({block:'start'})}};
+ else if(c==='board'){if(GAMES.some(g=>g.id===id))tab=id;else if(id==='hangar17'){const f=GAMES.find(g=>g.hangar);if(f)tab=f.id}setView('list');render();$('#board').scrollIntoView({block:'start'})}};
+
+function setH17(on){h17=on;try{on?localStorage.setItem('ha-h17',H17):localStorage.removeItem('ha-h17')}catch(e){}
+ const isl=ISLES.find(x=>x.id==='hangar17');if(isl)isl.locked=!on;if(!on&&GAMES.some(g=>g.id===tab&&g.hangar))tab='basketball';render();refreshCard()}
+$('#icard').addEventListener('submit',e=>{const f=e.target.closest('[data-f=h17]');if(!f)return;e.preventDefault();const v=$('#h17pw').value;
+ if(h17hash(v)===H17){audio();SFX.power();setH17(true)}else{$('#h17err').textContent='That is not the password.';$('#h17pw').select();SFX.rim()}});
 function setView(v){view=v;try{localStorage.setItem('ha-view',v)}catch(e){}
  $('#list').hidden=v!=='list';$('#viewbtn').textContent=v==='list'?'Islands':'List';
  lobby.pause(v==='list');if(v==='list'){hideCard(true);hint.style.opacity=0}else if(!hinted)hint.style.opacity=1}

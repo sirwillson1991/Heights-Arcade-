@@ -40,7 +40,7 @@ window.HA_LOBBY = function (cv, opt) {
     ell(c, x, ty, r, ry, k(P.grassD)); waterfall(c, x + r * .42, y + ry * .85, r * .12, r * 1.5, t);
     ell(c, x, y, r, ry, k(P.grass)); ell(c, x - r * .2, y - ry * .18, r * .55, ry * .45, k(mix(P.grass, '#ffffff', .18)));
   }
-  const TREES = { summit: [[-.76, .06, .1], [.72, .12, .09]], balloons: [[-.76, .06, .1], [.74, .12, .09]], home: [[-.68, .05, .15], [.66, 0, .13], [-.45, .2, .11]], volcano: [[-.72, .08, .11], [.7, .1, .1]], farm: [[-.78, 0, .11], [-.6, .18, .09]], cafe: [[.62, -.05, .12], [-.75, .1, .1]], bowling: [[-.66, 0, .12], [.68, .05, .11]], launch: [[-.72, .05, .1]], court: [[-.75, .02, .11], [.75, .1, .09]], lantern: [[-.74, .04, .11], [.72, .1, .1]], piano: [[-.78, .06, .1], [.76, .1, .09]], archery: [[-.78, .08, .1]], new: [[-.4, 0, .12], [.3, .05, .1]] };
+  const TREES = { hangar: [[-.8, .02, .1], [.78, .14, .08]], summit: [[-.76, .06, .1], [.72, .12, .09]], balloons: [[-.76, .06, .1], [.74, .12, .09]], home: [[-.68, .05, .15], [.66, 0, .13], [-.45, .2, .11]], volcano: [[-.72, .08, .11], [.7, .1, .1]], farm: [[-.78, 0, .11], [-.6, .18, .09]], cafe: [[.62, -.05, .12], [-.75, .1, .1]], bowling: [[-.66, 0, .12], [.68, .05, .11]], launch: [[-.72, .05, .1]], court: [[-.75, .02, .11], [.75, .1, .09]], lantern: [[-.74, .04, .11], [.72, .1, .1]], piano: [[-.78, .06, .1], [.76, .1, .09]], archery: [[-.78, .08, .1]], new: [[-.4, 0, .12], [.3, .05, .1]] };
   const TOP = {
     home(c, x, y, r, t) {
       const H = r * 1.3, bw = r * .3, tw = r * .19, F = 6, cols = ['#ff6b4a', '#ffc83d', '#5bc0eb', '#9b5de5', '#3ddc97', '#ff8fab'];
@@ -169,6 +169,27 @@ window.HA_LOBBY = function (cv, opt) {
         c.globalAlpha = Math.sin(ph * Math.PI); const col = i % 2 ? '#8b6cf0' : '#e8584a'; ell(c, nx, ny, s * .55, s * .4, col); rect(c, nx + s * .4, ny - s * 1.5, s * .14, s * 1.5, col); if (i === 1) rect(c, nx + s * .4, ny - s * 1.5, s * .6, s * .14, col); }
       c.globalAlpha = 1;
     },
+    hangar(c, x, y, r, t, s) {
+      // Hangar 17: a quonset hangar with a big 17, a warm glow through the door, a runway, a little plane and a blinking beacon
+      const run = k('#b8b2c4'); poly(c, [[x - r * .2, y + r * .02], [x + r * .62, y - r * .08], [x + r * .9, y + r * .02], [x + r * .1, y + r * .14]], run);
+      for (let i = 0; i < 4; i++) { const f = i / 3, lx = x - r * .05 + f * r * .8, ly = y + r * .08 - f * r * .12; circ(c, lx, ly, r * .018, (Math.floor(t * 3) + i) % 4 === 0 ? '#fff3a0' : 'rgba(255,240,170,.55)'); }
+      const hx = x - r * .18, hy = y - r * .02, hw = r * .5, hh = r * .62;
+      poly(c, [[hx - hw, hy], [hx + hw, hy], [hx + hw + r * .3, hy - r * .16], [hx - hw + r * .3, hy - r * .16]], k('#7f88a6'));
+      c.beginPath(); c.moveTo(hx - hw + r * .3, hy - r * .16); c.ellipse(hx + r * .3, hy - r * .16, hw, hh, 0, Math.PI, 0); c.lineTo(hx + hw, hy); c.ellipse(hx, hy, hw, hh, 0, 0, Math.PI, true); c.closePath(); c.fillStyle = k('#8e98b8'); c.fill();
+      c.strokeStyle = k('#76809e'); c.lineWidth = Math.max(1, r * .02); for (let i = 1; i < 4; i++) { const f = i / 4; c.beginPath(); c.ellipse(hx + r * .3 * f, hy - r * .16 * f, hw, hh, 0, Math.PI, 0); c.stroke(); }
+      c.beginPath(); c.ellipse(hx, hy, hw, hh, 0, Math.PI, 0); c.closePath(); c.fillStyle = k('#c3cbe3'); c.fill();
+      c.strokeStyle = k('#a3abc6'); c.lineWidth = Math.max(1, r * .025); c.beginPath(); c.ellipse(hx, hy, hw * .92, hh * .92, 0, Math.PI, 0); c.stroke();
+      const dw = hw * .62, dh = hh * .62; rect(c, hx - dw / 2, hy - dh, dw, dh, 'rgba(255,200,110,' + (.75 + .25 * Math.sin(t * 2)) + ')');
+      rect(c, hx - dw / 2, hy - dh, dw * .34, dh, k('#9aa3c0')); rect(c, hx + dw * .16, hy - dh, dw * .34, dh, k('#9aa3c0'));
+      c.fillStyle = k('#e8584a'); c.font = '900 ' + Math.max(7, r * .26) + 'px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('17', hx, hy - hh * .78);
+      if (s && s.locked) { const lx = hx, ly = hy - dh * .45, L = r * .09; c.strokeStyle = '#4a3a63'; c.lineWidth = Math.max(1, r * .03); c.beginPath(); c.arc(lx, ly - L * .4, L * .6, Math.PI, 0); c.stroke(); rect(c, lx - L * .85, ly - L * .4, L * 1.7, L * 1.3, '#ffcf40'); circ(c, lx, ly + L * .1, L * .2, '#4a3a63'); }
+      const bx = hx + hw * .8 + r * .18, by = hy - hh * .5; rect(c, bx - r * .012, by, r * .024, r * .3, k('#6b6580'));
+      const on = Math.sin(t * 4) > .2; if (on) circ(c, bx, by, r * .09, 'rgba(255,90,80,.35)'); circ(c, bx, by, r * .035, on ? '#ff5a4a' : '#9b4a4a');
+      const px = x + r * .56, py = y - r * .1, ps = r * .2, wob = Math.sin(t * 1.5) * r * .01;
+      ell(c, px, py + ps * .25, ps * .9, ps * .18, 'rgba(0,0,0,.12)'); ell(c, px, py + wob, ps, ps * .26, k('#ffcf40')); rect(c, px - ps * .2, py - ps * .5 + wob, ps * .35, ps * .5, k('#5bc0eb'));
+      ell(c, px - ps * .05, py - ps * .02 + wob, ps * .22, ps * .9, k('#ff8a6a')); poly(c, [[px - ps * .9, py + wob], [px - ps * 1.1, py - ps * .5 + wob], [px - ps * .7, py + wob]], k('#ff8a6a'));
+      c.save(); c.globalAlpha = .6; ell(c, px + ps, py + wob, ps * .04, ps * (.2 + .25 * Math.abs(Math.sin(t * 20))), '#4a3a63'); c.restore();
+    },
     new(c, x, y, r) {
       rect(c, x - r * .02, y - r * .45, r * .04, r * .45, k('#8a5a3c')); rect(c, x - r * .2, y - r * .6, r * .4, r * .22, k('#fff6e6')); c.fillStyle = '#9b5de5'; c.font = '800 ' + Math.max(7, r * .2) + 'px Nunito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y - r * .49);
     }
@@ -178,7 +199,7 @@ window.HA_LOBBY = function (cv, opt) {
     if (s.kind === 'new') c.globalAlpha = .55 + .15 * Math.sin(t);
     base(c, x, y, r, t);
     for (const [dx, dy, sz] of TREES[s.kind] || []) tree(c, x + dx * r, y + dy * r * .36, sz * r);
-    TOP[s.kind](c, x, y, r, t);
+    TOP[s.kind](c, x, y, r, t, s);
     if (s.kind === 'new') { c.globalAlpha = .35; for (let i = 0; i < 3; i++) cloud(c, x + ((t * 6 + i * r * .8) % (r * 2.4)) - r * 1.2, y + r * (.1 + i * .2), r * .4); }
     c.globalAlpha = 1;
   }
@@ -240,7 +261,7 @@ window.HA_LOBBY = function (cv, opt) {
 
   /* ---------- world + camera ---------- */
   const IS = opt.islands, idx = id => IS.findIndex(s => s.id === id);
-  const WW = 360, WH = 1450;
+  const WW = 360, WH = 1520;
   const cam = { x: 180, y: 330, z: 1, tx: 180, ty: 330, tz: 1, vx: 0, vy: 0, sel: null, uz: 1 };
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const bob = (i, t) => RM ? 0 : Math.sin(t * .8 + i * 1.3) * 4;
