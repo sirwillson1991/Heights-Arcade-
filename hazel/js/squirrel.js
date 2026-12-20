@@ -18,7 +18,7 @@
     const t = s.t, w = Math.sin(s.ph || 0), b = Math.sin(t * 2.2);
     switch (s.mode) {
       case 'run': {
-        const k = W.clamp(s.speed / 300, 0, 1);
+        const k = W.clamp(s.speed / 280, 0, 1);
         return [[-9, -9], [-19, -12 - k * 2 + w * 3], [-30, -18 + w * 5 - (1 - k) * 8], [-40, -15 - w * 3 - (1 - k) * 14], [-45, -9 - (1 - k) * 22]];
       }
       case 'air':
@@ -59,7 +59,7 @@
   W.squirrelStep = function (s, dt) {
     const tgt = tailTarget(s);
     if (!s._tail) s._tail = tgt.map(p => p.slice());
-    const rate = s.mode === 'run' ? 14 : s.mode === 'glide' ? 10 : 9;
+    const rate = s.mode === 'run' ? 9 : s.mode === 'glide' ? 8 : 7;
     for (let i = 0; i < 5; i++) {
       const r = rate * (1 - i * .12);
       s._tail[i][0] = W.approach(s._tail[i][0], tgt[i][0], r, dt);

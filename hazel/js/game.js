@@ -7,8 +7,8 @@
   const M = W.MOODS.autumn, MG = W.MOODS.golden;
   const CAM0 = 410;
   const TUNE = {
-    RUN: 236, SCAMPER: 330, ACC: 2300, DEC: 2800, AIR: 1500, G: 1750, JUMP: 610, FLIP: 540, MAXFALL: 950,
-    GLIDE: 150, CLIMB: 250, HW: 9, H: 18, SHOT: 980, SHOTG: 560
+    RUN: 200, SCAMPER: 280, ACC: 1300, DEC: 1700, AIR: 1000, G: 1750, JUMP: 610, FLIP: 540, MAXFALL: 950,
+    GLIDE: 150, CLIMB: 200, HW: 9, H: 18, SHOT: 980, SHOTG: 560
   };
 
   /* ---------- State ---------- */
@@ -155,7 +155,7 @@
     for (const p of pads.values()) {
       if (p.kind !== 'move') continue;
       const dx = p.x - p.ox, dy = p.y - p.oy;
-      if (Math.abs(dx) > 10) { dir = Math.sign(dx); mag = W.clamp((Math.abs(dx) - 8) / 34, .4, 1); }
+      if (Math.abs(dx) > 12) { dir = Math.sign(dx); mag = W.clamp((Math.abs(dx) - 10) / 50, .35, 1); }
       if (dy < -26 && Math.abs(dy) > Math.abs(dx) * .5) up = true;
       if (dy > 28 && Math.abs(dy) > Math.abs(dx) * .7) down = true;
     }
@@ -337,7 +337,7 @@
       const c = sq.climb;
       sq.x = W.approach(sq.x, c.x, 20, dt);
       sq.vx = 0;
-      if (dir) { sq.sideHold += dt; if (sq.sideHold > .16) { leaveClimb(dir, 230, -250); return; } } else sq.sideHold = 0;
+      if (dir) { sq.sideHold += dt; if (sq.sideHold > .28) { leaveClimb(dir, 230, -250); return; } } else sq.sideHold = 0;
       if (sq.jumpBuf > 0) { sq.jumpBuf = 0; leaveClimb(dir || sq.facing, 290, -T.JUMP * .86); AU.play('jump'); return; }
       const sp = I.down ? 320 : I.up ? T.CLIMB * 1.25 : T.CLIMB;
       sq.vy = I.down ? sp : -sp;
@@ -352,7 +352,7 @@
     const grounded = !!sq.surf;
     if (dir && grounded) { sq.scamperT += dt; } else if (grounded) sq.scamperT = 0;
     if (dir && dir !== Math.sign(sq.vx) && Math.abs(sq.vx) > 40) sq.scamperT = 0;
-    let maxV = T.RUN + (T.SCAMPER - T.RUN) * W.smooth(sq.scamperT / .55);
+    let maxV = T.RUN + (T.SCAMPER - T.RUN) * W.smooth(sq.scamperT / 1.1);
     maxV *= mag || 1;
     if (!grounded) maxV = Math.max(T.RUN * (mag || 1), Math.min(Math.abs(sq.vx), T.SCAMPER + 40));
     if (sq.gliding) maxV = Math.min(Math.max(maxV, 250), inWind() ? 300 : 260);
@@ -375,7 +375,7 @@
         A.emit('dust', sq.x, sq.y, 5, { ang: -Math.PI / 2, spread: 2.4, speed: 50, g: -10, life: .4, size: 2.6 });
         AU.play('jump');
       } else if (sq.canFlip) {
-        sq.jumpBuf = 0; sq.canFlip = false; sq.jumpAt = sq.t; sq.vy = -T.FLIP; sq.flipT = .44; sq.flipDir = sq.facing; sq.jumpCut = true; sq.gliding = false;
+        sq.jumpBuf = 0; sq.canFlip = false; sq.jumpAt = sq.t; sq.vy = -T.FLIP; sq.flipT = .5; sq.flipDir = sq.facing; sq.jumpCut = true; sq.gliding = false;
         A.emit('ring', sq.x, sq.y - 8, 1, { speed: 0, g: 0, life: .35, size: 6 });
         AU.play('flip');
       }
@@ -628,7 +628,7 @@
     }
     // walking into a mushroom cap bounces too
     if (sq.surf && !sq.climb) for (const m of mush) if (Math.abs(sq.x - m.x) < 15 && Math.abs(sq.y - m.y) < 8) {
-      sq.surf = null; sq.y = m.y - 2; sq.vy = -m.power * .92; sq.jumpAt = sq.t; sq.canFlip = true; sq.jumpCut = false; m.sq = .001; sq.squash = .7;
+      sq.surf = null; sq.y = m.y - 2; sq.vy = -m.power * .8; sq.jumpAt = sq.t; sq.canFlip = true; sq.jumpCut = false; m.sq = .001; sq.squash = .7;
       AU.play('boing'); A.emit('spark', m.x, m.y - 26, 6, { ang: -Math.PI / 2, spread: 2, speed: 120, g: 200, life: .5, size: 3, col: '#ffd3c0' });
     }
     // leaf piles burst when she scampers through
@@ -956,9 +956,9 @@
     if (S.flags.chase === 'on') tz = Math.min(tz, 1.25);
     if (S.ending && S.ending.stage >= 1) tz = .82;
     if (S.ending && S.ending.stage === 0) tz = 1.1;
-    c.z = W.approach(c.z, tz, 1.3, dt);
-    const lead = Math.abs(sq.vx) > 60 ? Math.sign(sq.vx) * (90 + Math.abs(sq.vx) * .18) : c.lead * .98;
-    c.lead = W.approach(c.lead, lead, 1.6, dt);
+    c.z = W.approach(c.z, tz, .8, dt);
+    const lead = Math.abs(sq.vx) > 80 ? Math.sign(sq.vx) * (60 + Math.abs(sq.vx) * .12) : c.lead * .99;
+    c.lead = W.approach(c.lead, lead, .9, dt);
     let tx = sq.x + c.lead, ty = sq.y - 46;
     if (sq.climb) ty = sq.y - 90;
     if (sq.gliding) ty = sq.y - 20;
@@ -967,8 +967,8 @@
     const halfH = 270 / c.z;
     ty = Math.min(ty, 640 - halfH);
     if (S.flags.chase === 'on') tx = W.lerp(tx, (sq.x + dog.x) / 2, .35);
-    c.x = W.approach(c.x, tx, 3.2, dt);
-    c.y = W.approach(c.y, ty, Math.abs(ty - c.y) > 120 ? 4 : 2.6, dt);
+    c.x = W.approach(c.x, tx, 2.4, dt);
+    c.y = W.approach(c.y, ty, Math.abs(ty - c.y) > 140 ? 3 : 1.8, dt);
   }
 
   /* ---------- Squirrel animation state ---------- */
@@ -986,14 +986,14 @@
     if (mode === 'idle' && !S.ending) { sq.idleT += dt; if (sq.idleT > 5) mode = 'sit'; } else sq.idleT = 0;
     if (mode === 'run') {
       const prev = sq.ph;
-      sq.ph += dt * (6 + spd / 22);
+      sq.ph += dt * (5 + spd / 32);
       if (Math.floor(prev / Math.PI) !== Math.floor(sq.ph / Math.PI)) { AU.play('step'); if (spd > 300 && Math.random() < .5) A.emit('dust', sq.x - sq.facing * 8, sq.y, 1, { ang: -Math.PI / 2 - sq.facing * .8, spread: .6, speed: 40, g: -10, life: .4, size: 2.4 }); }
     }
-    if (mode === 'run' && spd > 320 || sq.boostT > 0) if (Math.random() < .5) A.emit('line', sq.x - sq.facing * 20, sq.y - 6 - Math.random() * 18, 1, { ang: sq.facing > 0 ? Math.PI : 0, spread: .05, speed: 260, g: 0, life: .25 });
+    if (mode === 'run' && spd > 300 || sq.boostT > 0) if (Math.random() < .5) A.emit('line', sq.x - sq.facing * 20, sq.y - 6 - Math.random() * 18, 1, { ang: sq.facing > 0 ? Math.PI : 0, spread: .05, speed: 260, g: 0, life: .25 });
     if (mode === 'glide' && Math.random() < .35) A.emit('line', sq.x + (Math.random() - .5) * 40, sq.y - 10 + (Math.random() - .5) * 30, 1, { ang: Math.atan2(-sq.vy, -sq.vx), spread: .1, speed: 280, g: 0, life: .3 });
     const s = sq.anim || (sq.anim = {});
     s.mode = mode; s.facing = sq.facing; s.t = sq.t; s.ph = sq.ph; s.speed = spd; s.vx = sq.vx; s.vy = sq.vy;
-    s.rot = sq.flipT > 0 ? -(1 - sq.flipT / .44) * W.TAU * sq.flipDir * sq.facing : (mode === 'hurt' ? Math.sin(sq.t * 20) * .3 : 0);
+    s.rot = sq.flipT > 0 ? -(1 - sq.flipT / .5) * W.TAU * sq.flipDir * sq.facing : (mode === 'hurt' ? Math.sin(sq.t * 20) * .3 : 0);
     if (mode === 'glide') s.rot = W.clamp(sq.vy / 900, -.3, .25);
     s.squash = sq.squash; s.blink = sq.blink;
     s.aimAng = S.aim && S.aim.on ? S.aim.ang : sq.aimAng; s.pull = S.aim && S.aim.on ? S.aim.pow : 0;
